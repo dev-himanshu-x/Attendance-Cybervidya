@@ -14,6 +14,7 @@ import Header, { type AppPage } from "../layout/Header";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import Reveal from "../ui/Reveal";
+import RippleButton from "../ui/RippleButton";
 import CalendarView from "./CalendarView";
 import CourseCard from "./CourseCard";
 import Daywise from "./Daywise";
@@ -256,13 +257,13 @@ function Attendance({
 									{selectedComponent.component.componentName}
 								</span>
 							</h2>
-							<button
+							<RippleButton
 								type="button"
 								className="btn-brutal btn-brutal--plain text-[var(--clay-danger)] text-2xl shrink-0"
 								onClick={() => setIsDaywiseModalOpen(false)}
 							>
 								<X />
-							</button>
+							</RippleButton>
 						</div>
 
 						<Daywise

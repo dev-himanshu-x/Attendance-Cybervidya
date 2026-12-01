@@ -9,6 +9,7 @@ import type { ScheduleEntry, StudentDetails } from "../../types/response";
 import Card from "../ui/Card";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import RippleButton from "../ui/RippleButton";
 
 type PlannerMode = "weekly" | "datewise";
 
@@ -415,7 +416,7 @@ export default function Projections({
 
 				return (
 					<td key={classItem.start} className="p-0 align-middle">
-						<button
+						<RippleButton
 							type="button"
 							disabled={isPastDay}
 							onClick={() =>
@@ -426,7 +427,7 @@ export default function Projections({
 							}`}
 						>
 							{classItem.courseName}
-						</button>
+						</RippleButton>
 					</td>
 				);
 			});
@@ -440,7 +441,7 @@ export default function Projections({
 		<Card className="mb-6">
 			<div className="flex items-center justify-between gap-2 mb-4">
 				<div className="toggle-switch">
-					<button
+					<RippleButton
 						type="button"
 						className={`toggle-switch__btn ${
 							mode === "weekly" ? "toggle-switch__btn--active" : ""
@@ -448,8 +449,8 @@ export default function Projections({
 						onClick={() => setMode("weekly")}
 					>
 						Weekly
-					</button>
-					<button
+					</RippleButton>
+					<RippleButton
 						type="button"
 						className={`toggle-switch__btn ${
 							mode === "datewise" ? "toggle-switch__btn--active" : ""
@@ -457,7 +458,7 @@ export default function Projections({
 						onClick={() => setMode("datewise")}
 					>
 						Date wise
-					</button>
+					</RippleButton>
 					<div
 						className={`toggle-switch__indicator ${
 							mode === "datewise" ? "toggle-switch__indicator--right" : ""
@@ -465,14 +466,14 @@ export default function Projections({
 					/>
 				</div>
 				<div className="flex items-center gap-2">
-					<button
+					<RippleButton
 						type="button"
 						className="btn-brutal btn-brutal--plain"
 						onClick={onClose}
 						aria-label="Close bunk planner"
 					>
 						<X size={18} />
-					</button>
+					</RippleButton>
 				</div>
 			</div>
 
@@ -564,7 +565,7 @@ export default function Projections({
 					<div className="flex items-center gap-3 flex-wrap mb-4">
 						<Popover>
 							<PopoverTrigger asChild>
-								<button
+								<RippleButton
 									type="button"
 									className="form-control-brutal planner-date-field planner-date-trigger gap-2 text-left"
 								>
@@ -582,7 +583,7 @@ export default function Projections({
 											Select date range
 										</span>
 									)}
-								</button>
+								</RippleButton>
 							</PopoverTrigger>
 							<PopoverContent className="w-auto p-0" align="start">
 								<Calendar
@@ -594,7 +595,7 @@ export default function Projections({
 								/>
 							</PopoverContent>
 						</Popover>
-						<button
+						<RippleButton
 							type="button"
 							onClick={handleLoadRange}
 							disabled={isFetchingRange || !rangeStart || !rangeEnd}
@@ -602,7 +603,7 @@ export default function Projections({
 						>
 							<Search size={14} />
 							{isFetchingRange ? "Loading…" : "Show classes"}
-						</button>
+						</RippleButton>
 					</div>
 
 					{rangeError && (
@@ -629,7 +630,7 @@ export default function Projections({
 											{selectedRangeCount} of {selectableRangeClasses.length}{" "}
 											selected
 										</span>
-										<button
+										<RippleButton
 											type="button"
 											className="btn-brutal btn-brutal--outline"
 											onClick={() =>
@@ -640,7 +641,7 @@ export default function Projections({
 											}
 										>
 											{areAllRangeClassesSelected ? "Clear all" : "Select all"}
-										</button>
+										</RippleButton>
 									</div>
 								)}
 								<div className="flex flex-col gap-4">
@@ -660,7 +661,7 @@ export default function Projections({
 														{group.label}
 													</p>
 													{!isPastDay && (
-														<button
+														<RippleButton
 															type="button"
 															className="btn-brutal btn-brutal--plain text-xs"
 															onClick={() =>
@@ -671,14 +672,14 @@ export default function Projections({
 															}
 														>
 															{isDayFullySelected ? "Clear day" : "Select day"}
-														</button>
+														</RippleButton>
 													)}
 												</div>
 												<div className="flex flex-col gap-2">
 													{group.classes.map((cls) => {
 														const isMissed = missedClasses.has(cls.start);
 														return (
-															<button
+															<RippleButton
 																key={cls.start}
 																type="button"
 																disabled={isPastDay}
@@ -695,7 +696,7 @@ export default function Projections({
 																<span className="text-xs font-semibold opacity-80 shrink-0">
 																	{cls.formattedStart} - {cls.formattedEnd}
 																</span>
-															</button>
+															</RippleButton>
 														);
 													})}
 												</div>

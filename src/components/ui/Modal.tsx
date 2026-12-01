@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
+import RippleButton from "./RippleButton";
 
 interface ModalProps {
 	onClose: () => void;
@@ -32,7 +33,7 @@ export default function Modal({
 
 	return (
 		<div className="modal-overlay">
-			<button
+			<RippleButton
 				type="button"
 				className="modal-overlay__backdrop"
 				onClick={onClose}

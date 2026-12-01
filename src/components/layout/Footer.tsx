@@ -1,8 +1,13 @@
+import RippleButton from "../ui/RippleButton";
+
 interface FooterProps {
 	onShowTerms: () => void;
 }
 
 const GITHUB_URL = "https://github.com/dev-himanshu-x";
+const SOURCE_CODE_URL =
+	"https://github.com/dev-himanshu-x/Attendance-cybervidya";
+const X_URL = "https://x.com/io_ohimanshu";
 const LINKEDIN_URL = "https://www.linkedin.com/in/dev-himanshu-jaiswal";
 
 function Footer({ onShowTerms }: FooterProps) {
@@ -28,9 +33,29 @@ function Footer({ onShowTerms }: FooterProps) {
 						>
 							LinkedIn
 						</a>
-						<button type="button" onClick={onShowTerms} className="footer-link">
+						<a
+							href={X_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="footer-link"
+						>
+							X
+						</a>
+						<a
+							href={SOURCE_CODE_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="footer-link"
+						>
+							Source code
+						</a>
+						<RippleButton
+							type="button"
+							onClick={onShowTerms}
+							className="footer-link"
+						>
 							Terms
-						</button>
+						</RippleButton>
 					</div>
 				</div>
 			</div>

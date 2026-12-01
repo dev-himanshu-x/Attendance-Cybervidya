@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect } from "react";
+import RippleButton from "../ui/RippleButton";
 
 export default function TnC({
 	setIsTnCVisible,
@@ -13,14 +14,14 @@ export default function TnC({
 
 	return (
 		<article className="docs-page">
-			<button
+			<RippleButton
 				type="button"
 				className="docs-page__back"
 				onClick={() => setIsTnCVisible(false)}
 			>
 				<ArrowLeft size={18} />
 				Back
-			</button>
+			</RippleButton>
 
 			<header className="mb-6 pb-4 border-b border-[rgba(163,177,198,0.25)]">
 				<h1 className="font-bold mb-2">

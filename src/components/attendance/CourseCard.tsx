@@ -5,6 +5,7 @@ import { calculateAttendanceProjection } from "../../lib/attendanceProjection";
 import type { CourseAttendanceInfo } from "../../types/response";
 import Badge from "../ui/Badge";
 import Card from "../ui/Card";
+import RippleButton from "../ui/RippleButton";
 import type { SelectedComponentType } from "./Attendance";
 
 interface CourseCardProps {
@@ -133,14 +134,14 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 			</div>
 
 			{primaryComponent && (
-				<button
+				<RippleButton
 					type="button"
 					onClick={() => onViewDaywiseAttendance(course, primaryComponent)}
 					className="btn-brutal btn-brutal--accent w-full"
 				>
 					View Daywise Attendance
 					<ArrowRight size={16} />
-				</button>
+				</RippleButton>
 			)}
 		</Card>
 	);

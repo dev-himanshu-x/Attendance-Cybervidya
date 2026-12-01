@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { AlertTriangle, CheckCircle, Info, X } from "lucide-react";
+import RippleButton from "../RippleButton";
 import type { ToastItem } from "./ToastProvider";
 
 interface ToastProps {
@@ -25,23 +26,23 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
 			<div className="toast-brutal__message">
 				<p>{toast.message}</p>
 				{toast.action && (
-					<button
+					<RippleButton
 						type="button"
 						className="btn-brutal btn-brutal--plain"
 						onClick={toast.action.onClick}
 					>
 						{toast.action.label}
-					</button>
+					</RippleButton>
 				)}
 			</div>
-			<button
+			<RippleButton
 				type="button"
 				className="toast-brutal__close"
 				onClick={() => onDismiss(toast.id)}
 				aria-label="Dismiss notification"
 			>
 				<X size={16} />
-			</button>
+			</RippleButton>
 		</div>
 	);
 }

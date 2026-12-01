@@ -2,6 +2,7 @@ import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { REQUIRED_EXTENSION_VERSION } from "../../types/constants";
 import AlertBanner from "../ui/AlertBanner";
+import RippleButton from "../ui/RippleButton";
 
 const DISMISS_KEY = "extension_update_notice_dismissed";
 
@@ -83,14 +84,14 @@ function ExtensionUpdateNotice() {
 					</a>
 				</div>
 			</div>
-			<button
+			<RippleButton
 				type="button"
 				onClick={handleDismiss}
 				className="btn-brutal btn-brutal--plain ms-auto shrink-0"
 				aria-label="Dismiss extension update notice"
 			>
 				<X size={20} />
-			</button>
+			</RippleButton>
 		</AlertBanner>
 	);
 }

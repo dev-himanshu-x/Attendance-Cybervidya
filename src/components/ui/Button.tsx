@@ -1,10 +1,15 @@
 import clsx from "clsx";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { forwardRef } from "react";
+import RippleButton from "./RippleButton";
 
 type ButtonVariant = "primary" | "outline" | "tinted" | "plain";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps
+	extends Omit<
+		ButtonHTMLAttributes<HTMLButtonElement>,
+		"onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"
+	> {
 	variant?: ButtonVariant;
 	active?: boolean;
 	icon?: ReactNode;
@@ -26,7 +31,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 		ref,
 	) => {
 		return (
-			<button
+			<RippleButton
 				ref={ref}
 				type={type}
 				className={clsx(
@@ -44,7 +49,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					) : (
 						children
 					))}
-			</button>
+			</RippleButton>
 		);
 	},
 );

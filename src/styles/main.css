@@ -373,3 +373,46 @@ html.lenis body {
 .lenis.lenis-stopped {
 	overflow: hidden;
 }
+
+/* The theme toggle reveals the new theme with a circle growing from the top-right corner (hooks/useTheme.tsx). */
+@property --wipe-r {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+	-webkit-mask-image: radial-gradient(
+		circle at 100% 0,
+		#000 var(--wipe-r),
+		transparent calc(var(--wipe-r) + 1px)
+	);
+	mask-image: radial-gradient(
+		circle at 100% 0,
+		#000 var(--wipe-r),
+		transparent calc(var(--wipe-r) + 1px)
+	);
+}
+
+/* Ripple buttons: the ripple is clipped to the button. Low-priority so utilities such as .absolute still win. */
+@layer base {
+	[data-slot="ripple-button"] {
+		position: relative;
+		overflow: hidden;
+	}
+}
+
+.ripple-dot {
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: currentColor;
+	pointer-events: none;
+}

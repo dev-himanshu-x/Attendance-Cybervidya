@@ -9,6 +9,7 @@ import { useCalendarAttendanceQuery } from "../../queries/useCalendarAttendanceQ
 import type { StudentDetails } from "../../types/response";
 import Badge from "../ui/Badge";
 import Modal from "../ui/Modal";
+import RippleButton from "../ui/RippleButton";
 import Skeleton from "../ui/Skeleton";
 
 interface CalendarViewProps {
@@ -89,14 +90,14 @@ function DayModal({ dateKey, entries, onClose }: DayModalProps) {
 						{absentCount} Absent
 					</Badge>
 				</div>
-				<button
+				<RippleButton
 					type="button"
 					onClick={onClose}
 					className="btn-brutal btn-brutal--plain shrink-0"
 					aria-label="Close"
 				>
 					<X size={24} />
-				</button>
+				</RippleButton>
 			</div>
 
 			<div className="modal-panel__body flex flex-col gap-4">
@@ -235,38 +236,38 @@ export default function CalendarView({
 		<>
 			<div className="card-panel calendar-view__card fade-in overflow-hidden">
 				<div className="flex items-center justify-between px-4 py-4 calendar-view__divider-bottom relative">
-					<button
+					<RippleButton
 						type="button"
 						onClick={prevMonth}
 						className="btn-brutal btn-brutal--outline calendar-view__nav-btn"
 						aria-label="Previous month"
 					>
 						<ChevronLeft size={20} />
-					</button>
+					</RippleButton>
 
 					<div className="flex flex-col items-center">
 						<h2 className="text-2xl font-bold mb-0 text-center calendar-view__title">
 							{MONTH_NAMES[viewMonth]} {viewYear}
 						</h2>
 						{!isCurrentMonth && (
-							<button
+							<RippleButton
 								type="button"
 								onClick={goToToday}
 								className="calendar-view__today-link"
 							>
 								Jump to today
-							</button>
+							</RippleButton>
 						)}
 					</div>
 
-					<button
+					<RippleButton
 						type="button"
 						onClick={nextMonth}
 						className="btn-brutal btn-brutal--outline calendar-view__nav-btn"
 						aria-label="Next month"
 					>
 						<ChevronRight size={20} />
-					</button>
+					</RippleButton>
 				</div>
 
 				<div>

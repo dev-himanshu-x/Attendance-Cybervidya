@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect } from "react";
 import Badge from "../ui/Badge";
+import RippleButton from "../ui/RippleButton";
 
 interface InstallExtensionPageProps {
 	onBack: () => void;
@@ -13,10 +14,10 @@ const InstallExtensionPage = ({ onBack }: InstallExtensionPageProps) => {
 
 	return (
 		<article className="docs-page">
-			<button type="button" className="docs-page__back" onClick={onBack}>
+			<RippleButton type="button" className="docs-page__back" onClick={onBack}>
 				<ArrowLeft size={18} />
 				Back
-			</button>
+			</RippleButton>
 
 			<header className="mb-6 pb-4 border-b border-[rgba(163,177,198,0.25)]">
 				<h1 className="font-bold mb-2">Install Kiet Auth Bridge</h1>

@@ -11,6 +11,7 @@ import type { ScheduleEntry, StudentDetails } from "../../types/response";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
+import RippleButton from "../ui/RippleButton";
 import Skeleton from "../ui/Skeleton";
 
 function toDateOnly(date: Date): Date {
@@ -118,7 +119,7 @@ export default function TodayClasses({
 		<Card className="h-full flex flex-col">
 			<div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
 				<div className="flex items-center gap-3 min-w-0">
-					<button
+					<RippleButton
 						type="button"
 						onClick={goPrevDay}
 						disabled={!canGoPrev}
@@ -126,22 +127,22 @@ export default function TodayClasses({
 						aria-label="Previous day"
 					>
 						<ChevronLeft size={16} />
-					</button>
+					</RippleButton>
 					<div className="flex flex-col items-center min-w-[8rem]">
 						<h3 className="text-brutal mb-0 whitespace-nowrap">
 							{isToday ? "Today's Classes" : formatDayLabel(selectedDate)}
 						</h3>
 						{!isToday && (
-							<button
+							<RippleButton
 								type="button"
 								onClick={goToToday}
 								className="calendar-view__today-link"
 							>
 								Jump to today
-							</button>
+							</RippleButton>
 						)}
 					</div>
-					<button
+					<RippleButton
 						type="button"
 						onClick={goNextDay}
 						disabled={!canGoNext}
@@ -149,7 +150,7 @@ export default function TodayClasses({
 						aria-label="Next day"
 					>
 						<ChevronRight size={16} />
-					</button>
+					</RippleButton>
 				</div>
 				<Button
 					variant="tinted"

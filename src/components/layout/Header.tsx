@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { LogOut, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import RippleButton from "../ui/RippleButton";
 import ThemeToggle from "./ThemeToggle";
 
 export type AppPage = "attendance" | "exams";
@@ -45,7 +46,7 @@ export default function Header({
 					</div>
 					<nav className="site-nav" aria-label="Pages">
 						{NAV_ITEMS.map((item) => (
-							<button
+							<RippleButton
 								key={item.page}
 								type="button"
 								className={clsx(
@@ -56,7 +57,7 @@ export default function Header({
 								onClick={() => onPageChange(item.page)}
 							>
 								{item.label}
-							</button>
+							</RippleButton>
 						))}
 					</nav>
 				</div>
@@ -83,7 +84,7 @@ export default function Header({
 						</div>
 					)}
 					<ThemeToggle />
-					<button
+					<RippleButton
 						type="button"
 						onClick={onLogout}
 						className="icon-btn"
@@ -91,7 +92,7 @@ export default function Header({
 						title="Log out"
 					>
 						<LogOut size={16} />
-					</button>
+					</RippleButton>
 				</div>
 			</div>
 		</header>

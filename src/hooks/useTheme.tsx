@@ -7,10 +7,15 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 export type Theme = "light" | "dark";
 
 const THEME_STORAGE_KEY = "theme";
+
+// A circle grows from the top-right corner until the new theme covers the page; easing settles slowly.
+const WIPE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const WIPE_MS = 500;
 
 interface ThemeContextValue {
 	theme: Theme;
@@ -36,7 +41,38 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 	}, [theme]);
 
 	const toggleTheme = useCallback(() => {
-		setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+		const next: Theme =
+			document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+		const swap = () => {
+			document.documentElement.dataset.theme = next;
+			flushSync(() => setTheme(next));
+		};
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		if (reduceMotion || !document.startViewTransition) {
+			swap();
+			return;
+		}
+		const wipe = document.startViewTransition(swap);
+		wipe.ready
+			.then(() =>
+				document.documentElement.animate(
+					{
+						"--wipe-r": [
+							"0px",
+							`${Math.hypot(window.innerWidth, window.innerHeight) + 2}px`,
+						],
+					},
+					{
+						duration: WIPE_MS,
+						easing: WIPE_EASING,
+						fill: "forwards",
+						pseudoElement: "::view-transition-new(root)",
+					},
+				),
+			)
+			.catch(() => {});
 	}, []);
 
 	const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, Lock, ShieldCheck, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,12 +19,12 @@ import {
 	USERNAME_COOKIE_NAME,
 } from "../../types/constants";
 import InstallExtensionPage from "../docs/InstallExtensionPage";
+import BrandLogo from "../ui/BrandLogo";
 import Button from "../ui/Button";
+import { GlyphBackground } from "../ui/GlyphBackground";
 import OtpInput from "../ui/OtpInput";
 import PasswordInput from "../ui/PasswordInput";
-
-const SOURCE_CODE_URL =
-	"https://github.com/dev-himanshu-x/Attendance-cybervidya";
+import RippleButton from "../ui/RippleButton";
 
 const canAutoFocus =
 	typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
@@ -202,39 +202,47 @@ function LoginForm() {
 		step === "credentials" ? loginMutation.isPending : otpMutation.isPending;
 
 	return (
-		<div className="flex flex-col my-12 items-center justify-center p-6">
-			<div className="auth-card w-full fade-in" style={{ maxWidth: "28rem" }}>
-				<div className="auth-card__body">
-					<div className="auth-logo text-center mb-6">
-						Cyber<span className="auth-logo__accent">Vidya</span>
-					</div>
-					<div className="text-center mb-6">
-						<h1 className="text-xl font-bold text-brutal mb-1">
-							{step === "credentials" ? "Welcome back!" : "Verify it's you"}
-						</h1>
-						<p className="text-sm text-[var(--clay-muted)] mb-0">
-							{step === "credentials"
-								? "Sign in to view your attendance"
-								: "Enter the OTP sent to your registered email"}
-						</p>
-					</div>
+		<div className="auth-split fade-in">
+			<GlyphBackground className="auth-split__intro" fontSize={10}>
+				<BrandLogo />
+				<h2 className="auth-split__heading">WELCOME BACK!</h2>
+				<p className="auth-split__tagline">
+					Know how many lectures you can skip and how many you must attend.
+				</p>
+			</GlyphBackground>
+			<section className="auth-split__panel">
+				<div className="auth-split__form">
+					<BrandLogo className="auth-split__mobile-logo" />
+					<h1 className="auth-split__title">
+						{step === "credentials" ? "LOGIN" : "VERIFY OTP"}
+					</h1>
+					<p className="auth-split__sub">
+						{step === "credentials"
+							? "Use your CyberVidya credentials"
+							: "Enter the OTP sent to your registered email"}
+					</p>
 					{step === "credentials" ? (
 						<form
 							onSubmit={onCredentialsSubmit}
-							className="flex flex-col gap-5"
+							className="auth-step flex flex-col gap-5"
 						>
 							<div>
 								<label htmlFor="username" className="form-label-brutal">
 									University roll number
 								</label>
-								<input
-									id="username"
-									type="text"
-									placeholder="20240XXXXXXXXXX"
-									autoComplete="username"
-									className="form-control-brutal"
-									{...credentialsForm.register("username")}
-								/>
+								<div className="form-field">
+									<span className="form-field__icon">
+										<User size={18} />
+									</span>
+									<input
+										id="username"
+										type="text"
+										placeholder="20240XXXXXXXXXX"
+										autoComplete="username"
+										className="form-control-brutal form-control-brutal--with-icon-start"
+										{...credentialsForm.register("username")}
+									/>
+								</div>
 								{credentialsForm.formState.errors.username && (
 									<p className="form-error">
 										{credentialsForm.formState.errors.username.message}
@@ -246,6 +254,7 @@ function LoginForm() {
 									Password
 								</label>
 								<PasswordInput
+									icon={<Lock size={18} />}
 									autoComplete="current-password"
 									{...credentialsForm.register("password")}
 								/>
@@ -262,11 +271,7 @@ function LoginForm() {
 									className="auth-checkbox"
 									{...credentialsForm.register("rememberMe")}
 								/>
-								<label
-									htmlFor="remember-me"
-									className="text-brutal font-semibold"
-									style={{ fontSize: "0.875rem" }}
-								>
+								<label htmlFor="remember-me" className="auth-check-label">
 									Remember me
 								</label>
 							</div>
@@ -282,15 +287,14 @@ function LoginForm() {
 
 							<Button type="submit" variant="primary" disabled={isLoading}>
 								Continue
-								{isLoading ? (
-									<Loader2 size={16} className="animate-spin" />
-								) : (
-									<ArrowRight size={16} />
-								)}
+								{isLoading && <Loader2 size={16} className="animate-spin" />}
 							</Button>
 						</form>
 					) : (
-						<form onSubmit={onOtpSubmit} className="flex flex-col gap-5">
+						<form
+							onSubmit={onOtpSubmit}
+							className="auth-step flex flex-col gap-5"
+						>
 							<div>
 								<label htmlFor="otp" className="form-label-brutal">
 									One-time password (OTP)
@@ -325,40 +329,30 @@ function LoginForm() {
 
 							<Button type="submit" variant="primary" disabled={isLoading}>
 								Verify OTP
-								{isLoading ? (
-									<Loader2 size={16} className="animate-spin" />
-								) : (
-									<ArrowRight size={16} />
-								)}
+								{isLoading && <Loader2 size={16} className="animate-spin" />}
 							</Button>
-							<button
+							<RippleButton
 								type="button"
 								onClick={() => {
 									setStep("credentials");
 									otpForm.clearErrors("root");
 									setIsExtensionError(false);
 								}}
-								className="btn-brutal btn-brutal--plain w-full text-center"
+								className="auth-back"
 							>
+								<ArrowLeft size={16} />
 								Back to login
-							</button>
+							</RippleButton>
 						</form>
 					)}
+					<div className="auth-split__footer">
+						<p className="auth-card__notice mb-0">
+							<ShieldCheck size={14} />
+							Not affiliated with KIET or CyberVidya
+						</p>
+					</div>
 				</div>
-
-				<div className="auth-card__footer">
-					<p className="mb-1">
-						Your data stays in your browser.{" "}
-						<a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">
-							View source
-						</a>
-					</p>
-					<p className="auth-card__notice mb-0">
-						<ShieldCheck size={14} />
-						Not affiliated with KIET or CyberVidya
-					</p>
-				</div>
-			</div>
+			</section>
 		</div>
 	);
 }
@@ -378,8 +372,8 @@ function AuthErrorBox({
 }: AuthErrorBoxProps) {
 	return (
 		<div
-			className={`relative alert-callout alert-callout--${variant}`}
-			style={{ fontSize: "0.875rem" }}
+			role="alert"
+			className={`auth-error relative alert-callout alert-callout--${variant}`}
 		>
 			{isExtensionError && (
 				<span
@@ -391,13 +385,13 @@ function AuthErrorBox({
 			)}
 			<p className="mb-0">{message}</p>
 			{isExtensionError && (
-				<button
+				<RippleButton
 					type="button"
 					onClick={onViewGuide}
-					className="btn-brutal btn-brutal--plain mt-2"
+					className="auth-back mt-2"
 				>
 					View extension installation guide →
-				</button>
+				</RippleButton>
 			)}
 		</div>
 	);
