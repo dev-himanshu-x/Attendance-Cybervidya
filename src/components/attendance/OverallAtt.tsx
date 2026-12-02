@@ -6,6 +6,7 @@ import {
 	MIN_TARGET_PERCENTAGE,
 } from "../../types/constants";
 import type { StudentDetails } from "../../types/response";
+import Slider from "../ui/Slider";
 
 interface OverallAttProps {
 	attendanceData: StudentDetails | null;
@@ -58,11 +59,6 @@ const OverallAtt = memo(function OverallAtt({
 		},
 	}[status];
 
-	const sliderFill =
-		((targetPercentage - MIN_TARGET_PERCENTAGE) /
-			(MAX_TARGET_PERCENTAGE - MIN_TARGET_PERCENTAGE)) *
-		100;
-
 	return (
 		<div>
 			<div className="flex flex-col sm:flex-row items-center gap-6">
@@ -97,29 +93,22 @@ const OverallAtt = memo(function OverallAtt({
 						</span>
 					</div>
 
-					<div
-						className="target-slider mt-2"
-						style={{ "--slider-fill": `${sliderFill}%` } as React.CSSProperties}
-					>
+					<div className="target-slider mt-2">
 						<div className="flex justify-between items-center mb-1">
-							<label
-								htmlFor="target-percentage"
-								className="text-sm text-[var(--clay-muted)] mb-0"
-							>
+							<span className="text-sm text-[var(--clay-muted)] mb-0">
 								Target attendance
-							</label>
+							</span>
 							<span className="text-sm font-medium text-brutal">
 								{targetPercentage}%
 							</span>
 						</div>
-						<input
-							id="target-percentage"
-							type="range"
+						<Slider
+							label="Target attendance"
 							min={MIN_TARGET_PERCENTAGE}
 							max={MAX_TARGET_PERCENTAGE}
 							step={1}
-							value={targetPercentage}
-							onChange={(e) => setTargetPercentage(Number(e.target.value))}
+							value={[targetPercentage]}
+							onValueChange={([next]) => setTargetPercentage(next)}
 						/>
 						<div className="target-slider__scale">
 							<span>{MIN_TARGET_PERCENTAGE}%</span>

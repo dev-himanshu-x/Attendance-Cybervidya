@@ -1,6 +1,6 @@
 import Cookies from "js-cookie";
 import { CalendarDays, LayoutGrid, SearchX, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useAttendanceQuery } from "../../queries/useAttendanceQuery";
 import { useScheduleQuery } from "../../queries/useScheduleQuery";
@@ -11,7 +11,6 @@ import type {
 	CourseAttendanceInfo,
 } from "../../types/response";
 import Header, { type AppPage } from "../layout/Header";
-import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import Reveal from "../ui/Reveal";
 import RippleButton from "../ui/RippleButton";
@@ -70,21 +69,8 @@ function Attendance({
 	const [selectedComponent, setSelectedComponent] =
 		useState<SelectedComponentType | null>(null);
 	const [isDaywiseModalOpen, setIsDaywiseModalOpen] = useState(false);
-	const [isProjectionVisible, setIsProjectionVisible] = useState(false);
 	const [page, setPage] = useState<AppPage>("attendance");
 	const [viewMode, setViewMode] = useState<"card" | "calendar">("card");
-	const projectionRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		if (isProjectionVisible) {
-			requestAnimationFrame(() => {
-				projectionRef.current?.scrollIntoView({
-					behavior: "smooth",
-					block: "start",
-				});
-			});
-		}
-	}, [isProjectionVisible]);
 
 	const handleViewDaywiseAttendance = useCallback(
 		(
@@ -123,6 +109,61 @@ function Attendance({
 
 	if (!attendanceData) return null;
 
+	// Shared between the dashboard and the Bunk Planner page, so the course
+	// cards/calendar stay visible while planning, not just on the overview.
+	const coursesSection = (
+		<div id="courses" className="section pb-0">
+			<div className="flex items-center justify-between gap-2 mb-5">
+				<h2 className="section__title mb-0">Courses</h2>
+				<div className="toggle-switch toggle-switch--icon">
+					<RippleButton
+						type="button"
+						className={`toggle-switch__btn ${
+							viewMode === "card" ? "toggle-switch__btn--active" : ""
+						}`}
+						onClick={() => setViewMode("card")}
+					>
+						<LayoutGrid size={14} />
+						<span className="toggle-switch__label">Cards</span>
+					</RippleButton>
+					<RippleButton
+						type="button"
+						className={`toggle-switch__btn ${
+							viewMode === "calendar" ? "toggle-switch__btn--active" : ""
+						}`}
+						onClick={() => setViewMode("calendar")}
+					>
+						<CalendarDays size={14} />
+						<span className="toggle-switch__label">Calendar</span>
+					</RippleButton>
+					<div
+						className={`toggle-switch__indicator ${
+							viewMode === "calendar" ? "toggle-switch__indicator--right" : ""
+						}`}
+					/>
+				</div>
+			</div>
+
+			{viewMode === "card" ? (
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+					{filteredCourses.map((course) => (
+						<CourseCard
+							key={course.courseCode}
+							onViewDaywiseAttendance={handleViewDaywiseAttendance}
+							course={course}
+						/>
+					))}
+				</div>
+			) : (
+				<CalendarView
+					token={token ?? ""}
+					studentId={studentId || 0}
+					attendanceData={attendanceData}
+				/>
+			)}
+		</div>
+	);
+
 	return (
 		<div className="grow flex flex-col">
 			<Header
@@ -135,6 +176,17 @@ function Attendance({
 			<div className="page">
 				{page === "exams" ? (
 					<ExamsPage token={token} studentId={studentId} />
+				) : page === "planner" ? (
+					<>
+						<div className="pt-6">
+							<Projections
+								token={token}
+								schedule={scheduleQuery.data ?? []}
+								onClose={() => handlePageChange("attendance")}
+							/>
+						</div>
+						{coursesSection}
+					</>
 				) : isSearching ? (
 					<div id="search-results">
 						<h2 className="section__title">
@@ -182,67 +234,11 @@ function Attendance({
 									attendanceData={attendanceData}
 									schedule={scheduleQuery.data ?? []}
 									isLoading={scheduleQuery.isLoading}
-									isProjectionVisible={isProjectionVisible}
-									onToggleProjection={() =>
-										setIsProjectionVisible((prev) => !prev)
-									}
 								/>
 							</div>
 						</Reveal>
 
-						{isProjectionVisible && (
-							<div ref={projectionRef} className="py-4">
-								<Projections
-									token={token}
-									schedule={scheduleQuery.data ?? []}
-									onClose={() => setIsProjectionVisible(false)}
-								/>
-							</div>
-						)}
-
-						<div id="courses" className="section pb-0">
-							<div className="flex items-center justify-between gap-2 mb-5">
-								<h2 className="section__title mb-0">Courses</h2>
-								<div className="flex items-center gap-1">
-									<Button
-										variant="outline"
-										active={viewMode === "card"}
-										icon={<LayoutGrid size={14} />}
-										hideTextOnMobile
-										onClick={() => setViewMode("card")}
-									>
-										Cards
-									</Button>
-									<Button
-										variant="outline"
-										active={viewMode === "calendar"}
-										icon={<CalendarDays size={14} />}
-										hideTextOnMobile
-										onClick={() => setViewMode("calendar")}
-									>
-										Calendar
-									</Button>
-								</div>
-							</div>
-
-							{viewMode === "card" ? (
-								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-									{filteredCourses.map((course) => (
-										<CourseCard
-											key={course.courseCode}
-											onViewDaywiseAttendance={handleViewDaywiseAttendance}
-											course={course}
-										/>
-									))}
-								</div>
-							) : (
-								<CalendarView
-									token={token ?? ""}
-									studentId={studentId || 0}
-									attendanceData={attendanceData}
-								/>
-							)}
-						</div>
+						{coursesSection}
 					</>
 				)}
 

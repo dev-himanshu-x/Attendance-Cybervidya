@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import RippleButton from "../ui/RippleButton";
 import ThemeToggle from "./ThemeToggle";
 
-export type AppPage = "attendance" | "exams";
+export type AppPage = "attendance" | "planner" | "exams";
 
 const NAV_ITEMS: { page: AppPage; label: string }[] = [
 	{ page: "attendance", label: "Attendance" },
+	{ page: "planner", label: "Bunk Planner" },
 	{ page: "exams", label: "Exams" },
 ];
 
@@ -40,7 +41,7 @@ export default function Header({
 			className={clsx("site-header", isScrolled && "site-header--scrolled")}
 		>
 			<div className="page site-header__inner">
-				<div className="flex items-center gap-6 sm:gap-12 min-w-0">
+				<div className="flex items-center gap-6 sm:gap-12 min-w-0 site-header__nav-group">
 					<div className="site-logo shrink-0">
 						Cyber<span className="site-logo__accent">Vidya</span>
 					</div>
@@ -62,7 +63,7 @@ export default function Header({
 					</nav>
 				</div>
 
-				<div className="flex items-center gap-1 min-w-0">
+				<div className="flex items-center gap-1 min-w-0 site-header__actions">
 					{page === "attendance" && (
 						<div className="form-field w-36 sm:w-72 lg:w-96">
 							<span className="form-field__icon">

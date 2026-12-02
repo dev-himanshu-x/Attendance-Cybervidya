@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Calendar as CalendarIcon, Search, Utensils, X } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { fetchScheduleClasses } from "../../api/schedule";
 import { formatShortTime, toLectureDateString } from "../../lib/schedule";
@@ -104,6 +104,28 @@ export default function Projections({
 	const queryClient = useQueryClient();
 	const [missedClasses, setMissedClasses] = useState<Set<string>>(new Set());
 	const [mode, setMode] = useState<PlannerMode>("weekly");
+	// Toggling a class as "missed" below writes straight into the shared
+	// attendance cache (so the ring, course cards etc. all reflect the
+	// what-if live) — snapshotted here on open and restored on close/unmount,
+	// so leaving the planner never leaves simulated numbers behind.
+	const pristineDataRef = useRef<StudentDetails | undefined>(undefined);
+
+	useEffect(() => {
+		pristineDataRef.current = queryClient.getQueryData<StudentDetails>(
+			attendanceQueryKey(token),
+		);
+		return () => {
+			if (pristineDataRef.current !== undefined) {
+				queryClient.setQueryData(
+					attendanceQueryKey(token),
+					pristineDataRef.current,
+				);
+			}
+		};
+		// `queryClient` is a stable singleton and `token` doesn't change while
+		// this page is mounted, so this still only captures once and restores
+		// once per visit to the planner.
+	}, [queryClient, token]);
 	const [rangeStart, setRangeStart] = useState("");
 	const [rangeEnd, setRangeEnd] = useState("");
 	const [isFetchingRange, setIsFetchingRange] = useState(false);
@@ -565,7 +587,7 @@ export default function Projections({
 					<div className="flex items-center gap-3 flex-wrap mb-4">
 						<Popover>
 							<PopoverTrigger asChild>
-								<RippleButton
+								<button
 									type="button"
 									className="form-control-brutal planner-date-field planner-date-trigger gap-2 text-left"
 								>
@@ -583,7 +605,7 @@ export default function Projections({
 											Select date range
 										</span>
 									)}
-								</RippleButton>
+								</button>
 							</PopoverTrigger>
 							<PopoverContent className="w-auto p-0" align="start">
 								<Calendar

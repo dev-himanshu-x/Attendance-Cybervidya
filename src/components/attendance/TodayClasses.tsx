@@ -9,7 +9,6 @@ import {
 } from "../../queries/useCalendarAttendanceQuery";
 import type { ScheduleEntry, StudentDetails } from "../../types/response";
 import Badge from "../ui/Badge";
-import Button from "../ui/Button";
 import Card from "../ui/Card";
 import RippleButton from "../ui/RippleButton";
 import Skeleton from "../ui/Skeleton";
@@ -32,8 +31,6 @@ interface TodayClassesProps {
 	attendanceData: StudentDetails | null;
 	schedule: ScheduleEntry[];
 	isLoading: boolean;
-	isProjectionVisible: boolean;
-	onToggleProjection: () => void;
 }
 
 function findAttendanceStatus(
@@ -63,18 +60,20 @@ export default function TodayClasses({
 	attendanceData,
 	schedule,
 	isLoading,
-	isProjectionVisible,
-	onToggleProjection,
 }: TodayClassesProps) {
 	const today = useMemo(() => toDateOnly(new Date()), []);
 	const weekBounds = useMemo(() => getWeekRange(), []);
 	const [selectedDate, setSelectedDate] = useState(today);
+	// Which way the date just moved, so the slide-in animation below enters
+	// from the matching side; "next" is the default for the very first render.
+	const [direction, setDirection] = useState<"prev" | "next">("next");
 
 	const isToday = selectedDate.getTime() === today.getTime();
 	const canGoPrev = selectedDate.getTime() > weekBounds.startDate.getTime();
 	const canGoNext = selectedDate.getTime() < weekBounds.endDate.getTime();
 
 	const shiftSelectedDate = (days: number) => {
+		setDirection(days > 0 ? "next" : "prev");
 		setSelectedDate((prev) => {
 			const next = new Date(prev);
 			next.setDate(prev.getDate() + days);
@@ -83,7 +82,10 @@ export default function TodayClasses({
 	};
 	const goPrevDay = () => canGoPrev && shiftSelectedDate(-1);
 	const goNextDay = () => canGoNext && shiftSelectedDate(1);
-	const goToToday = () => setSelectedDate(today);
+	const goToToday = () => {
+		setDirection(selectedDate.getTime() > today.getTime() ? "prev" : "next");
+		setSelectedDate(today);
+	};
 
 	const classesForSelectedDate = useMemo(() => {
 		const dateStr = toLectureDateString(selectedDate);
@@ -117,7 +119,7 @@ export default function TodayClasses({
 
 	return (
 		<Card className="h-full flex flex-col">
-			<div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+			<div className="today-classes__header mb-4">
 				<div className="flex items-center gap-3 min-w-0">
 					<RippleButton
 						type="button"
@@ -128,19 +130,25 @@ export default function TodayClasses({
 					>
 						<ChevronLeft size={16} />
 					</RippleButton>
-					<div className="flex flex-col items-center min-w-[8rem]">
-						<h3 className="text-brutal mb-0 whitespace-nowrap">
-							{isToday ? "Today's Classes" : formatDayLabel(selectedDate)}
-						</h3>
-						{!isToday && (
-							<RippleButton
-								type="button"
-								onClick={goToToday}
-								className="calendar-view__today-link"
-							>
-								Jump to today
-							</RippleButton>
-						)}
+					<div className="flex flex-col items-center min-w-[8rem] overflow-hidden">
+						<div
+							key={selectedDate.getTime()}
+							data-dir={direction}
+							className="today-classes__slide"
+						>
+							<h3 className="text-brutal mb-0 whitespace-nowrap">
+								{isToday ? "Today's Classes" : formatDayLabel(selectedDate)}
+							</h3>
+							{!isToday && (
+								<RippleButton
+									type="button"
+									onClick={goToToday}
+									className="calendar-view__today-link"
+								>
+									Jump to today
+								</RippleButton>
+							)}
+						</div>
 					</div>
 					<RippleButton
 						type="button"
@@ -152,13 +160,6 @@ export default function TodayClasses({
 						<ChevronRight size={16} />
 					</RippleButton>
 				</div>
-				<Button
-					variant="tinted"
-					active={isProjectionVisible}
-					onClick={onToggleProjection}
-				>
-					{isProjectionVisible ? "Hide Bunk Planner" : "Bunk Planner"}
-				</Button>
 			</div>
 
 			{isLoading ? (
@@ -166,58 +167,67 @@ export default function TodayClasses({
 					<Skeleton style={{ height: "2.5rem" }} />
 					<Skeleton style={{ height: "2.5rem" }} />
 				</div>
-			) : classesForSelectedDate.length === 0 ? (
-				<div className="flex flex-col items-center text-center text-[var(--clay-muted)] py-4 grow justify-center">
-					<CalendarClock size={28} className="mb-2" />
-					<p className="text-sm mb-0">
-						{isToday
-							? "No classes scheduled today."
-							: "No classes scheduled on this day."}
-					</p>
-				</div>
 			) : (
-				<div className="flex flex-col gap-2">
-					{classesForSelectedDate.map((cls) => {
-						const status = findAttendanceStatus(selectedDateEntries, cls);
-						return (
-							<div
-								key={`${cls.courseCode}-${cls.start}`}
-								className="today-classes__item"
-							>
-								<div className="truncate min-w-0 flex-1">
-									<div className="text-sm font-semibold text-brutal truncate">
-										{cls.courseName}
-									</div>
+				<div
+					key={selectedDate.getTime()}
+					data-dir={direction}
+					className="today-classes__slide today-classes__slide--body"
+				>
+					{classesForSelectedDate.length === 0 ? (
+						<div className="flex flex-col items-center text-center text-[var(--clay-muted)] py-4 grow justify-center">
+							<CalendarClock size={28} className="mb-2" />
+							<p className="text-sm mb-0">
+								{isToday
+									? "No classes scheduled today."
+									: "No classes scheduled on this day."}
+							</p>
+						</div>
+					) : (
+						<div className="flex flex-col gap-2">
+							{classesForSelectedDate.map((cls) => {
+								const status = findAttendanceStatus(selectedDateEntries, cls);
+								return (
 									<div
-										className="text-[var(--clay-muted)] truncate"
-										style={{ fontSize: "0.75rem" }}
+										key={`${cls.courseCode}-${cls.start}`}
+										className="today-classes__item"
 									>
-										{cls.courseCompName}
-										{cls.classRoom ? ` • ${cls.classRoom}` : ""}
+										<div className="truncate min-w-0 flex-1">
+											<div className="text-sm font-semibold text-brutal truncate">
+												{cls.courseName}
+											</div>
+											<div
+												className="text-[var(--clay-muted)] truncate"
+												style={{ fontSize: "0.75rem" }}
+											>
+												{cls.courseCompName}
+												{cls.classRoom ? ` • ${cls.classRoom}` : ""}
+											</div>
+										</div>
+										<div className="flex flex-col items-end gap-1 shrink-0">
+											<span
+												className="text-[var(--clay-muted)] font-semibold"
+												style={{ fontSize: "0.75rem" }}
+											>
+												{formatShortTime(cls.start)} -{" "}
+												{formatShortTime(cls.end)}
+											</span>
+											{calendarQuery.isLoading ? (
+												<Skeleton style={{ width: "3.5rem", height: "1rem" }} />
+											) : status ? (
+												<Badge size="sm" variant={badgeVariant(status)}>
+													{status}
+												</Badge>
+											) : (
+												<Badge size="sm" variant="adjusted">
+													Not marked
+												</Badge>
+											)}
+										</div>
 									</div>
-								</div>
-								<div className="flex flex-col items-end gap-1 shrink-0">
-									<span
-										className="text-[var(--clay-muted)] font-semibold"
-										style={{ fontSize: "0.75rem" }}
-									>
-										{formatShortTime(cls.start)} - {formatShortTime(cls.end)}
-									</span>
-									{calendarQuery.isLoading ? (
-										<Skeleton style={{ width: "3.5rem", height: "1rem" }} />
-									) : status ? (
-										<Badge size="sm" variant={badgeVariant(status)}>
-											{status}
-										</Badge>
-									) : (
-										<Badge size="sm" variant="adjusted">
-											Not marked
-										</Badge>
-									)}
-								</div>
-							</div>
-						);
-					})}
+								);
+							})}
+						</div>
+					)}
 				</div>
 			)}
 		</Card>

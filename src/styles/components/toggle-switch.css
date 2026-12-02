@@ -14,6 +14,10 @@
 .toggle-switch__btn {
 	position: relative;
 	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
 	padding: 0.375rem 0;
 	font-size: 0.75rem;
 	font-weight: 500;
@@ -25,8 +29,36 @@
 	transition: color 0.2s ease;
 }
 
+/* Icon + label pairs (Cards/Calendar) get breathing room and drop their
+   label on very narrow screens, same cutoff as .btn-brutal__text. */
+.toggle-switch--icon {
+	width: auto;
+	max-width: none;
+	flex-shrink: 0;
+}
+
+.toggle-switch--icon .toggle-switch__btn {
+	padding: 0.375rem 0.875rem;
+}
+
+@media (max-width: 352px) {
+	.toggle-switch__label {
+		display: none;
+	}
+}
+
 .toggle-switch__btn:hover {
 	color: var(--clay-text);
+}
+
+.toggle-switch__btn:focus {
+	outline: none;
+}
+
+.toggle-switch__btn:focus-visible {
+	outline: 2px solid color-mix(in srgb, var(--clay-accent) 55%, transparent);
+	outline-offset: 2px;
+	border-radius: calc(var(--clay-radius-sm) - 2px);
 }
 
 .toggle-switch__btn--active {

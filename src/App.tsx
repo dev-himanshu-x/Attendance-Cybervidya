@@ -6,6 +6,7 @@ import LoginForm from "./components/auth/LoginForm";
 import TnC from "./components/auth/TnC";
 import ExtensionUpdateNotice from "./components/layout/ExtensionUpdateNotice";
 import Footer from "./components/layout/Footer";
+import Loader from "./components/layout/Loader";
 import ThemeToggle from "./components/layout/ThemeToggle";
 import { useAuthToken } from "./hooks/useAuthToken";
 import { useToast } from "./hooks/useToast";
@@ -66,6 +67,11 @@ function App() {
 
 	const isAuthenticated = !!attendanceQuery.data;
 	const isRestoringSession = !!token && attendanceQuery.isPending;
+	const [loaderOpen, setLoaderOpen] = useState(isRestoringSession);
+
+	useEffect(() => {
+		if (isRestoringSession) setLoaderOpen(true);
+	}, [isRestoringSession]);
 	// The dashboard carries its own inline theme toggle in its top bar;
 	// everywhere else (login, terms) gets the floating one.
 	const showFloatingToggle =
@@ -84,18 +90,17 @@ function App() {
 						onSearchChange={setSearchQuery}
 						onLogout={handleLogout}
 					/>
-				) : isRestoringSession ? (
-					<div className="splash" role="status" aria-label="Loading">
-						<div className="site-logo splash__logo fade-in">
-							Cyber<span className="site-logo__accent">Vidya</span>
-						</div>
-						<div className="splash__bar" />
-					</div>
-				) : (
+				) : isRestoringSession ? null : (
 					<LoginForm />
 				)}
 			</div>
 			<Footer onShowTerms={() => setIsTnCVisible(true)} />
+			{loaderOpen && (
+				<Loader
+					done={!isRestoringSession}
+					onFinished={() => setLoaderOpen(false)}
+				/>
+			)}
 		</div>
 	);
 }

@@ -123,8 +123,20 @@ a:hover {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	height: 4rem;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	min-height: 4rem;
+	padding-block: 0.5rem;
+}
+
+/* Below this, the logo + nav and the search/toggle/logout group no longer
+   fit on one line (worse now there are three page tabs) — drop the second
+   group to its own row instead of letting the header overflow sideways. */
+@media (max-width: 36rem) {
+	.site-header__actions {
+		width: 100%;
+		justify-content: flex-end;
+	}
 }
 
 .site-logo {
@@ -143,7 +155,8 @@ a:hover {
 .site-nav {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
 }
 
 .site-nav__link {
@@ -415,4 +428,55 @@ html.lenis body {
 	border-radius: 50%;
 	background: currentColor;
 	pointer-events: none;
+}
+
+/* Waiting screen, shown only while a session is actually restoring: fades
+   out the instant the real request resolves (components/layout/Loader.tsx). */
+.loader {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: grid;
+	place-items: center;
+	background: var(--body-bg);
+	color: var(--clay-text);
+	transition: opacity 0.45s ease;
+}
+
+.loader[data-done] {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.loader__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 0 1.5rem;
+}
+
+.loader__spinner {
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	border: 2px solid var(--clay-divider);
+	border-top-color: var(--clay-text);
+	animation: loaderSpin 0.7s linear infinite;
+}
+
+@keyframes loaderSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.loader {
+		transition: none;
+	}
+
+	.loader__spinner {
+		animation: none;
+	}
 }

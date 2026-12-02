@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 
 export interface SelectOption {
@@ -32,7 +32,7 @@ export default function Select({
 			>
 				<SelectPrimitive.Value placeholder={placeholder} />
 				<SelectPrimitive.Icon className="select-trigger__icon">
-					<ChevronDown size={16} />
+					<ChevronsUpDown size={15} />
 				</SelectPrimitive.Icon>
 			</SelectPrimitive.Trigger>
 			<SelectPrimitive.Portal>
@@ -41,6 +41,9 @@ export default function Select({
 					sideOffset={6}
 					className="select-content"
 				>
+					<SelectPrimitive.ScrollUpButton className="select-scroll-btn">
+						<ChevronUp size={14} />
+					</SelectPrimitive.ScrollUpButton>
 					<SelectPrimitive.Viewport>
 						{options.map((option) => (
 							<SelectPrimitive.Item
@@ -57,6 +60,9 @@ export default function Select({
 							</SelectPrimitive.Item>
 						))}
 					</SelectPrimitive.Viewport>
+					<SelectPrimitive.ScrollDownButton className="select-scroll-btn">
+						<ChevronDown size={14} />
+					</SelectPrimitive.ScrollDownButton>
 				</SelectPrimitive.Content>
 			</SelectPrimitive.Portal>
 		</SelectPrimitive.Root>

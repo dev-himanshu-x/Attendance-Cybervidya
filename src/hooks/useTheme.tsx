@@ -5,6 +5,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { flushSync } from "react-dom";
@@ -34,6 +35,7 @@ function getInitialTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
 	const [theme, setTheme] = useState<Theme>(getInitialTheme);
+	const switching = useRef(false);
 
 	useEffect(() => {
 		document.documentElement.dataset.theme = theme;
@@ -41,6 +43,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 	}, [theme]);
 
 	const toggleTheme = useCallback(() => {
+		// Taps during a running transition are ignored: stacked view transitions
+		// cancel each other and can leave the page stuck or crash.
+		if (switching.current) return;
 		const next: Theme =
 			document.documentElement.dataset.theme === "dark" ? "light" : "dark";
 		const swap = () => {
@@ -54,7 +59,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 			swap();
 			return;
 		}
+		switching.current = true;
 		const wipe = document.startViewTransition(swap);
+		wipe.finished
+			.catch(() => {})
+			.finally(() => {
+				switching.current = false;
+			});
 		wipe.ready
 			.then(() =>
 				document.documentElement.animate(
