@@ -18,6 +18,19 @@ Figures from Vercel Analytics for the last 30 days (4 October 2026 to 3 November
 Changes are compared with the previous 30 days.
 <!-- END PROJECT USAGE STATS -->
 
+## Screenshots
+
+Every screen, in both themes. The name, roll number, courses and numbers shown are **sample data** made up for these screenshots, not a real student's account.
+
+| | Light | Dark |
+| --- | --- | --- |
+| **Login** | ![Login screen, light theme](docs/screenshots/login-light.png) | ![Login screen, dark theme](docs/screenshots/login-dark.png) |
+| **Dashboard** | ![Dashboard with overall attendance and today's classes, light theme](docs/screenshots/dashboard-light.png) | ![Dashboard with overall attendance and today's classes, dark theme](docs/screenshots/dashboard-dark.png) |
+| **Bunk Planner** | ![Bunk Planner weekly timetable and course cards, light theme](docs/screenshots/planner-light.png) | ![Bunk Planner weekly timetable and course cards, dark theme](docs/screenshots/planner-dark.png) |
+| **Calendar view** | ![Monthly calendar view, light theme](docs/screenshots/calendar-light.png) | ![Monthly calendar view, dark theme](docs/screenshots/calendar-dark.png) |
+| **Exams** | ![Exams page with admit card download, light theme](docs/screenshots/exams-light.png) | ![Exams page with admit card download, dark theme](docs/screenshots/exams-dark.png) |
+| **Terms & Privacy** | ![Terms of Service and Privacy Policy page, light theme](docs/screenshots/terms-light.png) | ![Terms of Service and Privacy Policy page, dark theme](docs/screenshots/terms-dark.png) |
+
 ## Features
 
 ### Login
