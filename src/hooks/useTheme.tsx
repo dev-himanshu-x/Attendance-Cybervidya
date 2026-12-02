@@ -59,13 +59,37 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 			swap();
 			return;
 		}
+
 		switching.current = true;
-		const wipe = document.startViewTransition(swap);
+		// Backstop: if the transition's own "finished" promise never settles
+		// (the tab was backgrounded mid-wipe, or a browser quirk), the guard
+		// above would otherwise stay stuck forever and every later click on
+		// the toggle would silently do nothing. Whichever path runs first
+		// clears it, and running twice is harmless.
+		const releaseGuard = () => {
+			switching.current = false;
+		};
+		const safetyTimer = window.setTimeout(releaseGuard, WIPE_MS + 500);
+
+		let wipe: ViewTransition;
+		try {
+			wipe = document.startViewTransition(swap);
+		} catch {
+			// A browser-specific failure to even start the transition: fall
+			// back to an instant swap rather than leaving the toggle inert.
+			clearTimeout(safetyTimer);
+			releaseGuard();
+			swap();
+			return;
+		}
+
 		wipe.finished
 			.catch(() => {})
 			.finally(() => {
-				switching.current = false;
+				clearTimeout(safetyTimer);
+				releaseGuard();
 			});
+
 		wipe.ready
 			.then(() =>
 				document.documentElement.animate(

@@ -7,8 +7,8 @@
 :root {
 	/* Base page tokens — breakpoints used by Tailwind utility classes in JSX
 	   match Tailwind's default scale (sm:640 md:768 lg:1024 xl:1280 2xl:1536). */
-	--body-bg: #faf9f7; /* warm off-white */
-	--body-color: #1a1715;
+	--body-bg: #f3efe6; /* warm parchment, not a near-white */
+	--body-color: #272320;
 	--link-color: #1d4ed8;
 	--font-sans:
 		"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -17,12 +17,12 @@
 
 	/* ---- Claymorphism design tokens ---- */
 	--clay-page-gradient: linear-gradient(var(--body-bg), var(--body-bg));
-	--clay-surface: #f0eeeb; /* quiet fill for tiles, tracks and hover rows */
-	--clay-surface-alt: #ffffff;
-	--clay-text: #1a1715;
-	--clay-muted: #6b635a;
-	--clay-ink: #1a1715; /* solid fill for primary buttons and active states */
-	--clay-ink-contrast: #fafafa;
+	--clay-surface: #e9e3d6; /* quiet fill for tiles, tracks and hover rows */
+	--clay-surface-alt: #f9f6ef; /* cards: a soft cream, not pure white, so they don't glare against the page */
+	--clay-text: #272320;
+	--clay-muted: #6e6558;
+	--clay-ink: #272320; /* solid fill for primary buttons and active states */
+	--clay-ink-contrast: #f9f6ef;
 
 	--clay-radius-sm: 0.5rem;
 	--clay-radius-md: 0.75rem;
@@ -49,15 +49,15 @@
 
 	/* Hairline borders / tints — named by where they were used as Sass mixin
 	   constants, so every component's look maps 1:1 across both themes. */
-	--clay-raised-border: #e0ddd9;
-	--clay-inset-border: #d4d0cb;
-	--clay-divider: #e0ddd9;
-	--clay-tint: rgba(26, 23, 21, 0.05);
-	--clay-hover-tint: #f5f3f0;
-	--clay-skeleton-light: #f0eeeb;
+	--clay-raised-border: #ddd5c3;
+	--clay-inset-border: #cbc0a9;
+	--clay-divider: #ddd5c3;
+	--clay-tint: rgba(39, 35, 32, 0.05);
+	--clay-hover-tint: #efe8da;
+	--clay-skeleton-light: #e9e3d6;
 	--clay-cell-sheen: linear-gradient(transparent, transparent);
-	--clay-chip-bg: rgba(255, 255, 255, 0.55);
-	--modal-soft-bg: rgba(255, 255, 255, 0.9);
+	--clay-chip-bg: rgba(249, 246, 239, 0.65);
+	--modal-soft-bg: rgba(249, 246, 239, 0.92);
 
 	/* Status palette (fixed — never themed), validated for CVD-safe separation. */
 	--status-good: #0ca30c;
