@@ -101,81 +101,6 @@ a:hover {
 	color: var(--clay-text);
 }
 
-.site-header {
-	position: sticky;
-	top: 0;
-	z-index: 40;
-	border-bottom: 1px solid transparent;
-	transition:
-		background-color 0.4s ease,
-		border-color 0.4s ease,
-		backdrop-filter 0.4s ease;
-}
-
-.site-header--scrolled {
-	background: color-mix(in srgb, var(--clay-surface-alt) 72%, transparent);
-	border-bottom-color: var(--clay-divider);
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-}
-
-.site-header__inner {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 0.5rem 0.75rem;
-	min-height: 4rem;
-	padding-block: 0.5rem;
-}
-
-/* Below this, the logo + nav and the search/toggle/logout group no longer
-   fit on one line (worse now there are three page tabs) — drop the second
-   group to its own row instead of letting the header overflow sideways. */
-@media (max-width: 36rem) {
-	.site-header__actions {
-		width: 100%;
-		justify-content: flex-end;
-	}
-}
-
-.site-logo {
-	font-family: var(--font-serif);
-	font-size: 1.5rem;
-	letter-spacing: -0.01em;
-	color: var(--clay-text);
-	line-height: 1;
-}
-
-.site-logo__accent {
-	font-style: italic;
-	color: var(--clay-muted);
-}
-
-.site-nav {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0.25rem 1rem;
-}
-
-.site-nav__link {
-	padding: 0.25rem 0;
-	font-size: 0.875rem;
-	color: var(--clay-muted);
-	border-bottom: 2px solid transparent;
-	transition: color 0.2s ease;
-}
-
-.site-nav__link:hover,
-.site-nav__link--active {
-	color: var(--clay-text);
-}
-
-.site-nav__link--active {
-	border-bottom-color: var(--clay-text);
-}
-
 .section {
 	padding-block: 2rem;
 	border-top: 1px solid var(--clay-divider);
@@ -195,37 +120,6 @@ a:hover {
 	font-size: 0.75rem;
 	letter-spacing: 0.04em;
 	color: var(--clay-muted);
-}
-
-.icon-btn,
-.theme-toggle-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.25rem;
-	height: 2.25rem;
-	border: none;
-	border-radius: var(--clay-radius-sm);
-	background: transparent;
-	color: var(--clay-muted);
-	cursor: pointer;
-	flex-shrink: 0;
-	transition:
-		background-color 0.2s ease,
-		color 0.2s ease;
-}
-
-.icon-btn:hover,
-.theme-toggle-btn:hover {
-	background: var(--clay-tint);
-	color: var(--clay-text);
-}
-
-.theme-toggle--floating {
-	position: fixed;
-	top: 0.75rem;
-	right: 0.75rem;
-	z-index: 30;
 }
 
 .reveal {

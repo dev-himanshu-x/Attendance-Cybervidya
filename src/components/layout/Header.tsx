@@ -1,6 +1,14 @@
 import clsx from "clsx";
 import { LogOut, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ICON_BUTTON_CLASS } from "../ui/iconButton";
+import {
+	NavigationMenu,
+	NavigationMenuItem,
+	NavigationMenuLink,
+	NavigationMenuList,
+	navigationMenuTriggerStyle,
+} from "../ui/navigation-menu";
 import RippleButton from "../ui/RippleButton";
 import ThemeToggle from "./ThemeToggle";
 
@@ -38,34 +46,42 @@ export default function Header({
 
 	return (
 		<header
-			className={clsx("site-header", isScrolled && "site-header--scrolled")}
+			className={clsx(
+				"sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-400 ease-in-out",
+				isScrolled &&
+					"border-(--clay-divider) bg-[color-mix(in_srgb,var(--clay-surface-alt)_72%,transparent)] backdrop-blur-md",
+			)}
 		>
-			<div className="page site-header__inner">
-				<div className="flex items-center gap-6 sm:gap-12 min-w-0 site-header__nav-group">
-					<div className="site-logo shrink-0">
-						Cyber<span className="site-logo__accent">Vidya</span>
+			<div className="page flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+				<div className="flex min-w-0 items-center gap-6 sm:gap-12 max-[36rem]:w-full max-[36rem]:flex-col max-[36rem]:items-start max-[36rem]:gap-2">
+					<div className="shrink-0 font-(family-name:--font-serif) text-2xl leading-none tracking-[-0.01em] text-(--clay-text)">
+						Cyber<span className="italic text-(--clay-muted)">Vidya</span>
 					</div>
-					<nav className="site-nav" aria-label="Pages">
-						{NAV_ITEMS.map((item) => (
-							<RippleButton
-								key={item.page}
-								type="button"
-								className={clsx(
-									"site-nav__link",
-									page === item.page && "site-nav__link--active",
-								)}
-								aria-current={page === item.page ? "page" : undefined}
-								onClick={() => onPageChange(item.page)}
-							>
-								{item.label}
-							</RippleButton>
-						))}
-					</nav>
+					<NavigationMenu
+						className="max-[36rem]:max-w-full max-[36rem]:overflow-x-auto max-[36rem]:[scrollbar-width:none] max-[36rem]:[&::-webkit-scrollbar]:hidden"
+						aria-label="Pages"
+					>
+						<NavigationMenuList>
+							{NAV_ITEMS.map((item) => (
+								<NavigationMenuItem key={item.page}>
+									<NavigationMenuLink
+										active={page === item.page}
+										aria-current={page === item.page ? "page" : undefined}
+										className={navigationMenuTriggerStyle()}
+										render={<button type="button" />}
+										onClick={() => onPageChange(item.page)}
+									>
+										{item.label}
+									</NavigationMenuLink>
+								</NavigationMenuItem>
+							))}
+						</NavigationMenuList>
+					</NavigationMenu>
 				</div>
 
-				<div className="flex items-center gap-1 min-w-0 site-header__actions">
+				<div className="flex min-w-0 items-center gap-1 max-[36rem]:w-full max-[36rem]:justify-end max-[36rem]:gap-2">
 					{page === "attendance" && (
-						<div className="form-field w-36 sm:w-72 lg:w-96">
+						<div className="form-field w-36 sm:w-72 lg:w-96 max-[36rem]:w-auto max-[36rem]:min-w-0 max-[36rem]:flex-auto">
 							<span className="form-field__icon">
 								<Search size={15} />
 							</span>
@@ -88,7 +104,7 @@ export default function Header({
 					<RippleButton
 						type="button"
 						onClick={onLogout}
-						className="icon-btn"
+						className={ICON_BUTTON_CLASS}
 						aria-label="Log out"
 						title="Log out"
 					>
