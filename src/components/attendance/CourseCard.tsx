@@ -7,6 +7,16 @@ import Badge from "../ui/Badge";
 import Card from "../ui/Card";
 import RippleButton from "../ui/RippleButton";
 import type { SelectedComponentType } from "./Attendance";
+import { btnAccent, btnAccentDanger, meter, meterValue } from "./styles";
+
+const dangerCard =
+	"bg-[color-mix(in_srgb,var(--status-critical)_15%,var(--clay-surface-alt))]! border-[color-mix(in_srgb,var(--status-critical)_60%,var(--clay-raised-border))]!";
+
+const tileBase =
+	"flex min-w-0 flex-row flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-[var(--clay-radius-md)] px-1.5 py-3 text-center";
+const tileLabel =
+	"text-[0.8125rem] font-normal leading-none whitespace-nowrap text-[var(--clay-muted)]";
+const tileValue = "text-sm font-semibold leading-none whitespace-nowrap";
 
 interface CourseCardProps {
 	onViewDaywiseAttendance: (
@@ -46,19 +56,23 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 	const primaryComponent = componentStats[0]?.component;
 
 	return (
-		<Card className={isOnTarget ? undefined : "card-panel--danger"}>
+		<Card className={isOnTarget ? undefined : dangerCard}>
 			<div className="flex justify-between items-start gap-2 mb-4">
-				<h3 className="text-base font-bold mb-0 text-brutal">
+				<h3 className="font-bold mb-0 text-[var(--clay-text)]">
 					{course.courseName}
 				</h3>
-				<Badge size="sm" variant="highlight" className="shrink-0">
+				<Badge
+					size="sm"
+					variant="highlight"
+					className={`shrink-0 ${isOnTarget ? "" : "border-[color-mix(in_srgb,var(--status-critical)_35%,var(--clay-raised-border))]!"}`}
+				>
 					{course.courseCode}
 				</Badge>
 			</div>
 
 			<div className="flex items-center gap-4 mb-4">
 				<div
-					className="attendance-meter attendance-meter--sm"
+					className={meter(true)}
 					style={
 						{
 							"--ring-value": overallPercent,
@@ -67,16 +81,14 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 						} as React.CSSProperties
 					}
 				>
-					<span className="attendance-meter__value">
-						{overallPercent.toFixed(0)}%
-					</span>
+					<span className={meterValue(true)}>{overallPercent.toFixed(0)}%</span>
 				</div>
 
 				<div className="flex-1 min-w-0 flex flex-col gap-2">
 					{componentStats.map(({ component, present, total, percent }) => (
 						<div key={component.componentName} className="flex flex-col gap-1">
 							<div className="flex items-baseline justify-between gap-2">
-								<span className="text-xs font-semibold text-brutal truncate">
+								<span className="text-xs font-semibold text-[var(--clay-text)] truncate">
 									{component.componentName}
 								</span>
 								<span
@@ -89,13 +101,13 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 									{present}/{total}
 								</span>
 							</div>
-							<div className="course-card__segmented-bar">
+							<div className="flex h-2 w-full overflow-hidden rounded-[var(--clay-radius-pill)] bg-[var(--clay-surface)]">
 								<div
-									className="course-card__segment--present"
+									className="bg-[var(--status-good)]"
 									style={{ flex: `${present} 0 0` }}
 								/>
 								<div
-									className="course-card__segment--absent"
+									className="bg-[var(--status-critical)]"
 									style={{ flex: `${Math.max(0, total - present)} 0 0` }}
 								/>
 							</div>
@@ -119,17 +131,37 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 			</div>
 
 			<div className="grid grid-cols-3 gap-2 mb-4">
-				<div className="course-stat-tile course-stat-tile--present">
-					<span className="course-stat-tile__label">Present</span>
-					<span className="course-stat-tile__value">{totalPresent}</span>
+				<div
+					className={`${tileBase} bg-[color-mix(in_srgb,var(--status-good)_14%,var(--clay-surface-alt))]`}
+				>
+					<span className={tileLabel}>Present</span>
+					<span className={`${tileValue} text-[var(--status-good)]`}>
+						{totalPresent}
+					</span>
 				</div>
-				<div className="course-stat-tile course-stat-tile--absent">
-					<span className="course-stat-tile__label">Absent</span>
-					<span className="course-stat-tile__value">{totalAbsent}</span>
+				<div
+					className={`${tileBase} ${
+						isOnTarget
+							? "bg-[color-mix(in_srgb,var(--status-critical)_14%,var(--clay-surface-alt))]"
+							: "bg-[color-mix(in_srgb,var(--status-critical)_28%,var(--clay-surface-alt))]"
+					}`}
+				>
+					<span className={tileLabel}>Absent</span>
+					<span className={`${tileValue} text-[var(--status-critical)]`}>
+						{totalAbsent}
+					</span>
 				</div>
-				<div className="course-stat-tile course-stat-tile--total">
-					<span className="course-stat-tile__label">Total</span>
-					<span className="course-stat-tile__value">{totalClasses}</span>
+				<div
+					className={`${tileBase} ${
+						isOnTarget
+							? "bg-[var(--clay-surface)]"
+							: "bg-[var(--clay-surface-alt)]"
+					}`}
+				>
+					<span className={tileLabel}>Total</span>
+					<span className={`${tileValue} text-[var(--clay-text)]`}>
+						{totalClasses}
+					</span>
 				</div>
 			</div>
 
@@ -137,7 +169,7 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 				<RippleButton
 					type="button"
 					onClick={() => onViewDaywiseAttendance(course, primaryComponent)}
-					className="btn-brutal btn-brutal--accent w-full"
+					className={`${isOnTarget ? btnAccent : btnAccentDanger} w-full`}
 				>
 					View Daywise Attendance
 					<ArrowRight size={16} />

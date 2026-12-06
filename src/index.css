@@ -1,0 +1,377 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens — single source of truth for the app's look, in both light
+   and dark theme. The --clay-* names are kept from the earlier design so
+   existing components resolve unchanged. Consumed both by the plain CSS below
+   (var(--token)) and directly from JSX via Tailwind arbitrary values, e.g.
+   text-[var(--clay-muted)]. The active theme is set as data-theme="light" |
+   "dark" on <html> by ThemeProvider (src/hooks/useTheme.tsx). */
+:root {
+	/* Base page tokens — breakpoints used by Tailwind utility classes in JSX
+	   match Tailwind's default scale (sm:640 md:768 lg:1024 xl:1280 2xl:1536). */
+	--body-bg: #f3efe6; /* warm parchment, not a near-white */
+	--body-color: #272320;
+	--link-color: #1d4ed8;
+	--font-sans:
+		"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+	--page-max: none;
+
+	/* ---- Claymorphism design tokens ---- */
+	--clay-page-gradient: linear-gradient(var(--body-bg), var(--body-bg));
+	--clay-surface: #e9e3d6; /* quiet fill for tiles, tracks and hover rows */
+	--clay-surface-alt: #f9f6ef; /* cards: a soft cream, not pure white, so they don't glare against the page */
+	--clay-text: #272320;
+	--clay-muted: #6e6558;
+	--clay-ink: #272320; /* solid fill for primary buttons and active states */
+	--clay-ink-contrast: #f9f6ef;
+
+	--clay-radius-sm: 0.5rem;
+	--clay-radius-md: 0.75rem;
+	--clay-radius-lg: 0.75rem;
+	--clay-radius-xl: 1rem;
+	--clay-radius-pill: 999px;
+
+	--clay-accent: #2563eb;
+	--clay-accent-dark: #1a1715; /* "today" chip in the calendar */
+
+	--clay-present: #86e0b8; /* softened emerald */
+	--clay-present-text: #0f9d63;
+	--clay-absent: #f0847b; /* softened coral instead of a hard red */
+	--clay-adjusted: #fbd97a; /* softened amber */
+	--clay-warning: #b8790f;
+	--clay-danger: #d1554b;
+
+	--clay-tinted-bg: #e8effd;
+	--clay-tinted-text: #1d4ed8;
+	--clay-tinted-bg-hover: #d9e5fc;
+
+	--clay-highlight-bg: #f2ecfe;
+	--clay-highlight-text: #7c4fe0;
+
+	/* Hairline borders / tints — named by where they were used as Sass mixin
+	   constants, so every component's look maps 1:1 across both themes. */
+	--clay-raised-border: #ddd5c3;
+	--clay-inset-border: #cbc0a9;
+	--clay-divider: #ddd5c3;
+	--clay-tint: rgba(39, 35, 32, 0.05);
+	--clay-hover-tint: #efe8da;
+	--clay-skeleton-light: #e9e3d6;
+	--clay-cell-sheen: linear-gradient(transparent, transparent);
+	--clay-chip-bg: rgba(249, 246, 239, 0.65);
+	--modal-soft-bg: rgba(249, 246, 239, 0.92);
+
+	/* Status palette (fixed — never themed), validated for CVD-safe separation. */
+	--status-good: #0ca30c;
+	--status-warning: #fab219;
+	--status-critical: #d03b3b;
+}
+
+/* ---- Dark theme ---- */
+:root[data-theme="dark"] {
+	--body-bg: #141311;
+	--body-color: #ece4d4;
+	--link-color: #7db3fb;
+
+	--clay-page-gradient: linear-gradient(var(--body-bg), var(--body-bg));
+	--clay-surface: #211f1b;
+	--clay-surface-alt: #1a1815;
+	--clay-text: #ece4d4;
+	--clay-muted: #a8a095;
+	--clay-ink: #ece4d4;
+	--clay-ink-contrast: #141311;
+
+	--clay-accent: #7db3fb;
+	--clay-accent-dark: #ece4d4;
+
+	--clay-tinted-bg: rgba(59, 130, 246, 0.16);
+	--clay-tinted-text: #8ab4fd;
+	--clay-tinted-bg-hover: rgba(59, 130, 246, 0.26);
+
+	--clay-highlight-bg: rgba(124, 79, 224, 0.18);
+	--clay-highlight-text: #c3a6fb;
+
+	--clay-raised-border: #2c2924;
+	--clay-inset-border: #46403a;
+	--clay-divider: #2c2924;
+	--clay-tint: rgba(236, 228, 212, 0.06);
+	--clay-hover-tint: #1e1c18;
+	--clay-skeleton-light: rgba(255, 255, 255, 0.08);
+	--clay-cell-sheen: linear-gradient(transparent, transparent);
+	--clay-chip-bg: rgba(255, 255, 255, 0.08);
+	--modal-soft-bg: rgba(26, 24, 21, 0.9);
+}
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme inline {
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+	--background: oklch(1 0 0);
+	--foreground: oklch(0.145 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.145 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.145 0 0);
+	--primary: oklch(0.205 0 0);
+	--primary-foreground: oklch(0.985 0 0);
+	--secondary: oklch(0.97 0 0);
+	--secondary-foreground: oklch(0.205 0 0);
+	--muted: oklch(0.97 0 0);
+	--muted-foreground: oklch(0.556 0 0);
+	--accent: oklch(0.97 0 0);
+	--accent-foreground: oklch(0.205 0 0);
+	--destructive: oklch(0.577 0.245 27.325);
+	--border: oklch(0.922 0 0);
+	--input: oklch(0.922 0 0);
+	--ring: oklch(0.708 0 0);
+	--chart-1: oklch(0.87 0 0);
+	--chart-2: oklch(0.556 0 0);
+	--chart-3: oklch(0.439 0 0);
+	--chart-4: oklch(0.371 0 0);
+	--chart-5: oklch(0.269 0 0);
+	--radius: 0.625rem;
+	--sidebar: oklch(0.985 0 0);
+	--sidebar-foreground: oklch(0.145 0 0);
+	--sidebar-primary: oklch(0.205 0 0);
+	--sidebar-primary-foreground: oklch(0.985 0 0);
+	--sidebar-accent: oklch(0.97 0 0);
+	--sidebar-accent-foreground: oklch(0.205 0 0);
+	--sidebar-border: oklch(0.922 0 0);
+	--sidebar-ring: oklch(0.708 0 0);
+}
+
+:root[data-theme="dark"] {
+	--background: oklch(0.145 0 0);
+	--foreground: oklch(0.985 0 0);
+	--card: oklch(0.205 0 0);
+	--card-foreground: oklch(0.985 0 0);
+	--popover: oklch(0.205 0 0);
+	--popover-foreground: oklch(0.985 0 0);
+	--primary: oklch(0.922 0 0);
+	--primary-foreground: oklch(0.205 0 0);
+	--secondary: oklch(0.269 0 0);
+	--secondary-foreground: oklch(0.985 0 0);
+	--muted: oklch(0.269 0 0);
+	--muted-foreground: oklch(0.708 0 0);
+	--accent: oklch(0.269 0 0);
+	--accent-foreground: oklch(0.985 0 0);
+	--destructive: oklch(0.704 0.191 22.216);
+	--border: oklch(1 0 0 / 10%);
+	--input: oklch(1 0 0 / 15%);
+	--ring: oklch(0.556 0 0);
+	--chart-1: oklch(0.87 0 0);
+	--chart-2: oklch(0.556 0 0);
+	--chart-3: oklch(0.439 0 0);
+	--chart-4: oklch(0.371 0 0);
+	--chart-5: oklch(0.269 0 0);
+	--sidebar: oklch(0.205 0 0);
+	--sidebar-foreground: oklch(0.985 0 0);
+	--sidebar-primary: oklch(0.488 0.243 264.376);
+	--sidebar-primary-foreground: oklch(0.985 0 0);
+	--sidebar-accent: oklch(0.269 0 0);
+	--sidebar-accent-foreground: oklch(0.985 0 0);
+	--sidebar-border: oklch(1 0 0 / 10%);
+	--sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		margin: 0;
+		background-color: var(--body-bg);
+		color: var(--body-color);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-serif);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.15;
+	}
+
+	a {
+		color: var(--link-color);
+		text-underline-offset: 3px;
+		transition: color 0.2s ease;
+	}
+
+	a:hover {
+		color: color-mix(in srgb, var(--link-color) 80%, var(--clay-text));
+	}
+
+	::selection {
+		background: color-mix(in srgb, var(--clay-accent) 25%, transparent);
+	}
+}
+
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis.lenis-smooth {
+	scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+	overflow: hidden;
+}
+
+/* The theme toggle reveals the new theme with a circle growing from the top-right corner (hooks/useTheme.tsx). */
+@property --wipe-r {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+	-webkit-mask-image: radial-gradient(
+		circle at 100% 0,
+		#000 var(--wipe-r),
+		transparent calc(var(--wipe-r) + 1px)
+	);
+	mask-image: radial-gradient(
+		circle at 100% 0,
+		#000 var(--wipe-r),
+		transparent calc(var(--wipe-r) + 1px)
+	);
+}
+
+/* Ripple buttons: the ripple is clipped to the button. Low-priority so utilities such as .absolute still win. */
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@keyframes fadeInOpacity {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.5;
+	}
+}
+@keyframes todayClassesSlideNext {
+	from {
+		opacity: 0;
+		transform: translateX(14px);
+	}
+}
+@keyframes todayClassesSlidePrev {
+	from {
+		opacity: 0;
+		transform: translateX(-14px);
+	}
+}
+@keyframes calendarSlideNext {
+	from {
+		opacity: 0;
+		transform: translateX(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+@keyframes calendarSlidePrev {
+	from {
+		opacity: 0;
+		transform: translateX(-12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+@keyframes authStep {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@keyframes authError {
+	20%,
+	60% {
+		transform: translateX(-4px);
+	}
+	40%,
+	80% {
+		transform: translateX(4px);
+	}
+}
+@property --ring-value {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}

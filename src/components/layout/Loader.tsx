@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import BrandLogo from "../ui/BrandLogo";
 
-// Must match the opacity transition duration in main.css (.loader).
+// Must match the opacity transition duration on the wrapper below.
 const FADE_MS = 450;
 
 interface LoaderProps {
@@ -37,14 +37,17 @@ export default function Loader({ done, onFinished }: LoaderProps) {
 
 	return (
 		<div
-			className="loader"
+			className="fixed inset-0 z-[1000] grid place-items-center bg-(--body-bg) text-(--clay-text) transition-opacity duration-[450ms] ease-[ease] data-[done]:pointer-events-none data-[done]:opacity-0 motion-reduce:transition-none"
 			data-done={fadingOut || undefined}
 			role="status"
 			aria-label="Loading"
 		>
-			<div className="loader__inner">
+			<div className="flex flex-col items-center gap-6 px-6">
 				<BrandLogo />
-				<span className="loader__spinner" aria-hidden="true" />
+				<span
+					className="size-6 animate-spin rounded-full border-2 border-(--clay-divider) border-t-(--clay-text) [animation-duration:0.7s] motion-reduce:animate-none"
+					aria-hidden="true"
+				/>
 			</div>
 		</div>
 	);

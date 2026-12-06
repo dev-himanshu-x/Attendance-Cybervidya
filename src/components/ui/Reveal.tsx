@@ -1,6 +1,6 @@
-import clsx from "clsx";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "../../lib/utils";
 
 interface RevealProps {
 	children: ReactNode;
@@ -38,7 +38,13 @@ export default function Reveal({
 	return (
 		<div
 			ref={ref}
-			className={clsx("reveal", visible && "reveal--visible", className)}
+			className={cn(
+				"[transition:opacity_0.5s_ease,transform_0.5s_cubic-bezier(0.16,1,0.3,1)] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:[transition:none]",
+				visible
+					? "opacity-100 [transform:none]"
+					: "opacity-0 [transform:translateY(14px)]",
+				className,
+			)}
 			style={delay ? { transitionDelay: `${delay}ms` } : undefined}
 		>
 			{children}

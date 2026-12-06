@@ -62,7 +62,9 @@ export default function AdmitCard({ token, studentId }: AdmitCardProps) {
 		<Card>
 			<div className="flex items-center gap-2 mb-4">
 				<FileText size={18} />
-				<h3 className="text-brutal mb-0">Admit Card / Hall Ticket</h3>
+				<h3 className="text-[var(--clay-text)] mb-0">
+					Admit Card / Hall Ticket
+				</h3>
 			</div>
 
 			{sessionsQuery.isLoading ? (

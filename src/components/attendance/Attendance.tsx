@@ -21,6 +21,16 @@ import ExamsPage from "./ExamsPage";
 import OverallAtt from "./OverallAtt";
 import Profile from "./Profile";
 import Projections from "./Projections";
+import {
+	btnPlain,
+	section,
+	sectionFlush,
+	sectionTitle,
+	toggleBtn,
+	toggleIndicator,
+	toggleLabel,
+	toggleRootIcon,
+} from "./styles";
 import TodayClasses from "./TodayClasses";
 
 export interface SelectedComponentType {
@@ -112,35 +122,27 @@ function Attendance({
 	// Shared between the dashboard and the Bunk Planner page, so the course
 	// cards/calendar stay visible while planning, not just on the overview.
 	const coursesSection = (
-		<div id="courses" className="section pb-0">
+		<div id="courses" className={sectionFlush}>
 			<div className="flex items-center justify-between gap-2 mb-5">
-				<h2 className="section__title mb-0">Courses</h2>
-				<div className="toggle-switch toggle-switch--icon">
+				<h2 className={sectionTitle}>Courses</h2>
+				<div className={toggleRootIcon}>
 					<RippleButton
 						type="button"
-						className={`toggle-switch__btn ${
-							viewMode === "card" ? "toggle-switch__btn--active" : ""
-						}`}
+						className={toggleBtn(viewMode === "card", true)}
 						onClick={() => setViewMode("card")}
 					>
 						<LayoutGrid size={14} />
-						<span className="toggle-switch__label">Cards</span>
+						<span className={toggleLabel}>Cards</span>
 					</RippleButton>
 					<RippleButton
 						type="button"
-						className={`toggle-switch__btn ${
-							viewMode === "calendar" ? "toggle-switch__btn--active" : ""
-						}`}
+						className={toggleBtn(viewMode === "calendar", true)}
 						onClick={() => setViewMode("calendar")}
 					>
 						<CalendarDays size={14} />
-						<span className="toggle-switch__label">Calendar</span>
+						<span className={toggleLabel}>Calendar</span>
 					</RippleButton>
-					<div
-						className={`toggle-switch__indicator ${
-							viewMode === "calendar" ? "toggle-switch__indicator--right" : ""
-						}`}
-					/>
+					<div className={toggleIndicator(viewMode === "calendar")} />
 				</div>
 			</div>
 
@@ -173,7 +175,7 @@ function Attendance({
 				onSearchChange={onSearchChange}
 				onLogout={onLogout}
 			/>
-			<div className="page">
+			<div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-8 lg:px-12">
 				{page === "exams" ? (
 					<ExamsPage token={token} studentId={studentId} />
 				) : page === "planner" ? (
@@ -189,13 +191,11 @@ function Attendance({
 					</>
 				) : isSearching ? (
 					<div id="search-results">
-						<h2 className="section__title">
-							Results for "{trimmedSearchQuery}"
-						</h2>
+						<h2 className={sectionTitle}>Results for "{trimmedSearchQuery}"</h2>
 						{filteredCourses.length === 0 ? (
 							<div className="flex flex-col items-center text-center text-[var(--clay-muted)] py-12">
 								<SearchX size={36} className="mb-4" />
-								<p className="font-semibold text-brutal mb-1">
+								<p className="font-semibold text-[var(--clay-text)] mb-1">
 									No courses match "{trimmedSearchQuery}"
 								</p>
 								<p className="text-sm mb-0">
@@ -221,7 +221,7 @@ function Attendance({
 						</div>
 
 						<Reveal>
-							<div id="attendance" className="section">
+							<div id="attendance" className={section}>
 								<OverallAtt attendanceData={attendanceData} />
 							</div>
 						</Reveal>
@@ -255,7 +255,7 @@ function Attendance({
 							</h2>
 							<RippleButton
 								type="button"
-								className="btn-brutal btn-brutal--plain text-[var(--clay-danger)] text-2xl shrink-0"
+								className={`${btnPlain} shrink-0`}
 								onClick={() => setIsDaywiseModalOpen(false)}
 							>
 								<X />

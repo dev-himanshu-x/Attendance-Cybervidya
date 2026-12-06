@@ -17,7 +17,8 @@ export default function ThemeToggle({ floating = false }: ThemeToggleProps) {
 			onClick={toggleTheme}
 			className={clsx(
 				ICON_BUTTON_CLASS,
-				floating && "theme-toggle--floating fixed top-3 right-3 z-30",
+				floating &&
+					"fixed top-3 right-3 z-30 lg:[.app-shell:has(.auth-split)_&]:top-[1.875rem] lg:[.app-shell:has(.auth-split)_&]:right-12",
 			)}
 			aria-label={
 				theme === "dark" ? "Switch to light theme" : "Switch to dark theme"

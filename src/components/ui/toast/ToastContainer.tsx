@@ -31,9 +31,10 @@ export default function ToastContainer({
 	// still a real, independently reachable alert with its own button, so
 	// this is progressive enhancement, never the only way to reach one.
 	return createPortal(
-		// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: progressive enhancement for touch; :focus-within in toast.css covers keyboard
+		// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: progressive enhancement for touch; :focus-within in the container styles covers keyboard
 		<div
-			className="toast-container"
+			data-toasts
+			className="fixed top-4 right-4 z-[1100] h-18 w-[min(360px,calc(100vw-2rem))] [&:is(:hover,:focus-within,[data-expanded])]:h-auto"
 			data-expanded={expanded || undefined}
 			onClick={() => {
 				if (!expanded && stacked.length > 1) setExpanded(true);

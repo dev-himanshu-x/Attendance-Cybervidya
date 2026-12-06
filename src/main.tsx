@@ -8,7 +8,7 @@ import { AuthTokenProvider } from "./hooks/useAuthToken.tsx";
 import { TargetPercentageProvider } from "./hooks/useTargetPercentage.tsx";
 import { ThemeProvider } from "./hooks/useTheme.tsx";
 import { queryClient } from "./lib/queryClient.ts";
-import "./styles/main.css";
+import "./index.css";
 
 const rootElement = document.getElementById("root");
 

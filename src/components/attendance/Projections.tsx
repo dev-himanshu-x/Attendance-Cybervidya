@@ -6,10 +6,37 @@ import { fetchScheduleClasses } from "../../api/schedule";
 import { formatShortTime, toLectureDateString } from "../../lib/schedule";
 import { attendanceQueryKey } from "../../queries/useAttendanceQuery";
 import type { ScheduleEntry, StudentDetails } from "../../types/response";
+import Badge from "../ui/Badge";
 import Card from "../ui/Card";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import RippleButton from "../ui/RippleButton";
+import {
+	btnAccent,
+	btnOutline,
+	btnPlain,
+	scrollHint,
+	tableScroll,
+	toggleBtn,
+	toggleIndicator,
+	toggleRoot,
+} from "./styles";
+
+const lunchCell =
+	"rounded-[var(--clay-radius-sm)] bg-[var(--clay-tint)] text-[var(--clay-muted)]";
+
+function chip(missed: boolean, disabled: boolean, row = false) {
+	return [
+		"flex size-full min-h-14 cursor-pointer border-0 px-2 py-2 text-xs leading-[1.2] font-medium transition-[background-color,color] duration-150",
+		row
+			? "flex-row items-center justify-start gap-3 rounded-[var(--clay-radius-md)] text-left"
+			: "flex-col items-center justify-center rounded-[var(--clay-radius-sm)]",
+		missed
+			? "bg-[color-mix(in_srgb,var(--clay-danger)_14%,transparent)] text-[var(--clay-danger)] hover:bg-[color-mix(in_srgb,var(--clay-danger)_20%,transparent)]"
+			: "bg-[var(--clay-tinted-bg)] text-[var(--clay-tinted-text)] hover:bg-[var(--clay-tinted-bg-hover)]",
+		disabled ? "cursor-not-allowed opacity-45" : "",
+	].join(" ");
+}
 
 type PlannerMode = "weekly" | "datewise";
 
@@ -427,7 +454,7 @@ export default function Projections({
 					return (
 						<td
 							key={slot.label}
-							className="projection-table__empty text-center text-sm align-middle"
+							className="rounded-[var(--clay-radius-sm)] bg-[var(--clay-surface-alt)] text-center align-middle text-sm text-[var(--clay-muted)] opacity-40"
 						>
 							-
 						</td>
@@ -444,9 +471,7 @@ export default function Projections({
 							onClick={() =>
 								handleClassToggle(classItem.start, classItem.courseCode)
 							}
-							className={`class-chip ${isMissed ? "class-chip--missed" : ""} ${
-								isPastDay ? "class-chip--disabled" : ""
-							}`}
+							className={chip(isMissed, isPastDay)}
 						>
 							{classItem.courseName}
 						</RippleButton>
@@ -462,35 +487,27 @@ export default function Projections({
 	return (
 		<Card className="mb-6">
 			<div className="flex items-center justify-between gap-2 mb-4">
-				<div className="toggle-switch">
+				<div className={toggleRoot}>
 					<RippleButton
 						type="button"
-						className={`toggle-switch__btn ${
-							mode === "weekly" ? "toggle-switch__btn--active" : ""
-						}`}
+						className={toggleBtn(mode === "weekly")}
 						onClick={() => setMode("weekly")}
 					>
 						Weekly
 					</RippleButton>
 					<RippleButton
 						type="button"
-						className={`toggle-switch__btn ${
-							mode === "datewise" ? "toggle-switch__btn--active" : ""
-						}`}
+						className={toggleBtn(mode === "datewise")}
 						onClick={() => setMode("datewise")}
 					>
 						Date wise
 					</RippleButton>
-					<div
-						className={`toggle-switch__indicator ${
-							mode === "datewise" ? "toggle-switch__indicator--right" : ""
-						}`}
-					/>
+					<div className={toggleIndicator(mode === "datewise")} />
 				</div>
 				<div className="flex items-center gap-2">
 					<RippleButton
 						type="button"
-						className="btn-brutal btn-brutal--plain"
+						className={btnPlain}
 						onClick={onClose}
 						aria-label="Close bunk planner"
 					>
@@ -501,19 +518,21 @@ export default function Projections({
 
 			{mode === "weekly" ? (
 				dayEntries.length === 0 ? (
-					<p className="text-brutal text-[var(--clay-muted)]">
+					<p className="text-[var(--clay-text)]">
 						No classes found for this week.
 					</p>
 				) : (
 					<>
 						<div className="flex justify-end mb-2">
-							<span className="inline-block md:hidden text-sm text-[var(--clay-muted)] bg-[var(--clay-surface)] px-2 py-1 rounded-full whitespace-nowrap shrink-0">
+							<span className={`${scrollHint} shrink-0 whitespace-nowrap`}>
 								Scroll →
 							</span>
 						</div>
-						<div className="projection-table__wrap table-scroll">
+						<div
+							className={`rounded-[var(--clay-radius-md)] border border-[var(--clay-raised-border)] bg-[var(--clay-surface)] p-2 ${tableScroll}`}
+						>
 							<table
-								className="projection-table mb-0 text-sm"
+								className="mb-0 w-full table-fixed border-separate border-spacing-1.5 text-sm [&_thead_th]:rounded-[var(--clay-radius-sm)] [&_thead_th]:bg-[var(--clay-surface-alt)] [&_thead_th]:px-2 [&_thead_th]:py-2.5 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-[var(--clay-muted)]"
 								style={{ minWidth: "960px" }}
 							>
 								<thead>
@@ -527,11 +546,7 @@ export default function Projections({
 											</th>
 										))}
 
-										{hasLunchBreak && (
-											<th className="projection-table__lunch text-center">
-												LUNCH
-											</th>
-										)}
+										{hasLunchBreak && <th className="text-center">LUNCH</th>}
 
 										{afternoonSlots.map((slot) => (
 											<th key={slot.label} className="text-center font-medium">
@@ -551,14 +566,16 @@ export default function Projections({
 											<tr
 												key={dayKey}
 												className={
-													isPastDay
-														? "projection-table__row--past"
-														: isToday
-															? "projection-table__row--today"
-															: undefined
+													isPastDay ? "opacity-50 saturate-[0.6]" : undefined
 												}
 											>
-												<td className="projection-table__day text-center align-middle">
+												<td
+													className={`rounded-[var(--clay-radius-sm)] px-2 py-3 text-center align-middle font-medium transition-[background-color,box-shadow] duration-200 ${
+														isToday && !isPastDay
+															? "bg-[var(--clay-tinted-bg)] text-[var(--clay-tinted-text)]"
+															: "bg-[var(--clay-surface-alt)] text-[var(--clay-text)]"
+													}`}
+												>
 													<div className="text-sm">{weekday}</div>
 													<div className="text-sm font-normal">{dateStr}</div>
 												</td>
@@ -566,8 +583,8 @@ export default function Projections({
 												{renderSlotCells(classes, morningSlots, isPastDay)}
 
 												{hasLunchBreak && (
-													<td className="projection-table__lunch">
-														<div className="projection-table__lunch-icon">
+													<td className={lunchCell}>
+														<div className="flex h-full items-center justify-center text-[var(--clay-muted)]">
 															<Utensils size={20} />
 														</div>
 													</td>
@@ -589,7 +606,7 @@ export default function Projections({
 							<PopoverTrigger asChild>
 								<button
 									type="button"
-									className="form-control-brutal planner-date-field planner-date-trigger gap-2 text-left"
+									className="flex w-auto min-w-56 max-w-full flex-auto items-center gap-2 rounded-[var(--clay-radius-md)] border border-[var(--clay-inset-border)] bg-[var(--clay-surface-alt)] px-2.5 py-2 text-left font-[family-name:var(--font-sans)] text-[0.9375rem] text-[var(--clay-text)] transition-[border-color,box-shadow] duration-200 focus:border-[var(--clay-text)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--clay-text)_10%,transparent)] focus:outline-none"
 								>
 									<CalendarIcon
 										size={16}
@@ -621,7 +638,7 @@ export default function Projections({
 							type="button"
 							onClick={handleLoadRange}
 							disabled={isFetchingRange || !rangeStart || !rangeEnd}
-							className="btn-brutal btn-brutal--accent"
+							className={btnAccent}
 						>
 							<Search size={14} />
 							{isFetchingRange ? "Loading…" : "Show classes"}
@@ -636,15 +653,15 @@ export default function Projections({
 
 					{rangeClasses &&
 						(groupedRangeClasses.length === 0 ? (
-							<p className="text-brutal text-[var(--clay-muted)]">
+							<p className="text-[var(--clay-text)]">
 								No classes found for this range.
 							</p>
 						) : (
 							<>
 								{rangeFromTemplate && (
-									<span className="badge-attendance badge-attendance--sm badge-attendance--tinted inline-block mb-3">
+									<Badge size="sm" variant="tinted" className="mb-3">
 										Projected from your regular weekly timetable
-									</span>
+									</Badge>
 								)}
 								{selectableRangeClasses.length > 0 && (
 									<div className="flex items-center justify-between gap-2 mb-4">
@@ -654,7 +671,7 @@ export default function Projections({
 										</span>
 										<RippleButton
 											type="button"
-											className="btn-brutal btn-brutal--outline"
+											className={btnOutline}
 											onClick={() =>
 												setClassesMissed(
 													selectableRangeClasses,
@@ -676,7 +693,7 @@ export default function Projections({
 											<div key={group.label + group.date.toISOString()}>
 												<div className="flex items-center justify-between gap-2 mb-2">
 													<p
-														className={`text-brutal text-sm font-bold mb-0 ${
+														className={`text-[var(--clay-text)] text-sm font-bold mb-0 ${
 															isPastDay ? "opacity-50" : ""
 														}`}
 													>
@@ -685,7 +702,7 @@ export default function Projections({
 													{!isPastDay && (
 														<RippleButton
 															type="button"
-															className="btn-brutal btn-brutal--plain text-xs"
+															className={btnPlain}
 															onClick={() =>
 																setClassesMissed(
 																	group.classes,
@@ -708,11 +725,9 @@ export default function Projections({
 																onClick={() =>
 																	handleClassToggle(cls.start, cls.courseCode)
 																}
-																className={`class-chip class-chip--row w-full ${
-																	isMissed ? "class-chip--missed" : ""
-																} ${isPastDay ? "class-chip--disabled" : ""}`}
+																className={chip(isMissed, isPastDay, true)}
 															>
-																<span className="class-chip--row__name">
+																<span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[var(--clay-text)]">
 																	{cls.courseName}
 																</span>
 																<span className="text-xs font-semibold opacity-80 shrink-0">

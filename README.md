@@ -36,7 +36,6 @@ Every screen, in both themes. The name, roll number, courses and numbers shown a
 ### Login
 - **Username + password + OTP** — the standard flow: submit your University Roll Number and CyberVidya password, then verify the OTP sent by CyberVidya to finish logging in.
 - **Remember me** — optionally saves your username and password locally (cookies) so the credentials form is pre-filled next time; you still complete OTP verification.
-- **Browser extension auth bridge (optional)** — the *Kiet Auth Bridge* extension (Chrome/Edge/Brave and Firefox, desktop + Firefox Nightly on Android) connects the app to your active CyberVidya session. The app detects whether the extension is installed and nudges you to update it if it's running an outdated version.
 - Session token is stored in a cookie for 7 days; if the ERP rejects it (expired/invalid), the app clears it automatically and drops you back to login with your saved credentials pre-filled.
 
 ### Dashboard
@@ -64,7 +63,7 @@ Every screen, in both themes. The name, roll number, courses and numbers shown a
 
 ## How it works
 
-The app connects to CyberVidya for you, with no setup needed. Installing the optional *Kiet Auth Bridge* browser extension is not required.
+The app connects to CyberVidya for you, with no setup needed.
 
 Your password is AES-encrypted client-side before it's sent to CyberVidya's own login endpoint, and CyberVidya issues the session token used for every subsequent request.
 
@@ -86,18 +85,13 @@ src/
 ├── components/
 │   ├── attendance/ # dashboard: Profile, OverallAtt, CourseCard, CalendarView, Daywise, TodayClasses, Projections
 │   ├── auth/       # LoginForm, Terms & Privacy page
-│   ├── docs/       # extension install instructions page
-│   ├── layout/     # header, footer, extension-update banner
+│   ├── layout/     # header, footer, loader, theme toggle
 │   └── ui/         # buttons, cards, modal, badges, toasts, skeletons
 ├── hooks/          # auth token + target-percentage React contexts, toast hook
 ├── lib/            # attendance projection math, schedule/date helpers, query client
 ├── queries/        # TanStack Query hooks per endpoint
-├── styles/         # Sass design system
+├── styles/         # design tokens, keyframes and base styles (components use Tailwind utilities)
 └── types/          # API response types + app-wide constants
-
-extension/
-├── chrome/         # Manifest V3 "Kiet Auth Bridge" extension
-└── firefox/        # Firefox build of the same extension
 ```
 
 ## Getting started
@@ -134,10 +128,6 @@ Lint and format:
 ```sh
 bun run lint
 ```
-
-## Browser extension (optional)
-
-The *Kiet Auth Bridge* extension is not required to use the app, but gives a more direct connection. It's built straight from `extension/chrome` and `extension/firefox` and packaged into release assets (`chrome.zip`, `firefox.xpi`) by the `Release Extension` GitHub Actions workflow whenever a `v*` tag is pushed. In-app, `InstallExtensionPage` walks through installing it on Chrome/Edge/Brave, Firefox, and Firefox Nightly on Android, and `ExtensionUpdateNotice` warns you in-app if your installed copy is older than `REQUIRED_EXTENSION_VERSION` (`src/types/constants.ts`).
 
 ## Privacy & Disclaimer
 

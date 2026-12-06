@@ -1,6 +1,12 @@
 import clsx from "clsx";
 import { LogOut, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cn } from "../../lib/utils";
+import {
+	FORM_CONTROL_CLASS,
+	FORM_FIELD_CLASS,
+	FORM_FIELD_ICON_CLASS,
+} from "../ui/formStyles";
 import { ICON_BUTTON_CLASS } from "../ui/iconButton";
 import {
 	NavigationMenu,
@@ -52,7 +58,7 @@ export default function Header({
 					"border-(--clay-divider) bg-[color-mix(in_srgb,var(--clay-surface-alt)_72%,transparent)] backdrop-blur-md",
 			)}
 		>
-			<div className="page flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+			<div className="mx-auto flex w-full max-w-(--page-max) px-6 sm:px-8 lg:px-12 min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
 				<div className="flex min-w-0 items-center gap-6 sm:gap-12 max-[36rem]:w-full max-[36rem]:flex-col max-[36rem]:items-start max-[36rem]:gap-2">
 					<div className="shrink-0 font-(family-name:--font-serif) text-2xl leading-none tracking-[-0.01em] text-(--clay-text)">
 						Cyber<span className="italic text-(--clay-muted)">Vidya</span>
@@ -81,8 +87,13 @@ export default function Header({
 
 				<div className="flex min-w-0 items-center gap-1 max-[36rem]:w-full max-[36rem]:justify-end max-[36rem]:gap-2">
 					{page === "attendance" && (
-						<div className="form-field w-36 sm:w-72 lg:w-96 max-[36rem]:w-auto max-[36rem]:min-w-0 max-[36rem]:flex-auto">
-							<span className="form-field__icon">
+						<div
+							className={cn(
+								FORM_FIELD_CLASS,
+								"w-36 sm:w-72 lg:w-96 max-[36rem]:w-auto max-[36rem]:min-w-0 max-[36rem]:flex-auto",
+							)}
+						>
+							<span className={FORM_FIELD_ICON_CLASS}>
 								<Search size={15} />
 							</span>
 							<input
@@ -91,12 +102,10 @@ export default function Header({
 								value={searchQuery}
 								onChange={(e) => onSearchChange(e.target.value)}
 								aria-label="Search courses"
-								className="form-control-brutal form-control-brutal--with-icon-start"
-								style={{
-									height: "2.25rem",
-									padding: "0 0.75rem 0 2.25rem",
-									fontSize: "0.8125rem",
-								}}
+								className={cn(
+									FORM_CONTROL_CLASS,
+									"h-9 py-0 pr-3 pl-9 text-[0.8125rem]",
+								)}
 							/>
 						</div>
 					)}

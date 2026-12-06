@@ -18,17 +18,6 @@ export function getApiMode(): "proxy" | "live" {
 	return "proxy";
 }
 
-export function setApiMode(mode: "proxy" | "live"): void {
-	Cookies.set(API_MODE_COOKIE_NAME, mode, { expires: 365 });
-	try {
-		if (typeof window !== "undefined") {
-			localStorage.setItem(API_MODE_COOKIE_NAME, mode);
-		}
-	} catch {
-		// Ignore storage errors
-	}
-}
-
 export function getBaseUrl(): string {
 	return getApiMode() === "live" ? LIVE_URL : PROXY_URL;
 }
@@ -43,4 +32,3 @@ export const STUDENT_ID_COOKIE_NAME = "studentId";
 export const DEFAULT_TARGET_PERCENTAGE = 75;
 export const MIN_TARGET_PERCENTAGE = 60;
 export const MAX_TARGET_PERCENTAGE = 100;
-export const REQUIRED_EXTENSION_VERSION = "3.6";

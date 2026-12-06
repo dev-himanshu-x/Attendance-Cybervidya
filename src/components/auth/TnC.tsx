@@ -2,6 +2,13 @@ import { ArrowLeft } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect } from "react";
 import RippleButton from "../ui/RippleButton";
+import { CALLOUT_BASE, CALLOUT_VARIANTS } from "./calloutStyles";
+
+const DOCS_PAGE_CLASS =
+	"m-2 rounded-[var(--clay-radius-lg)] border border-[var(--clay-raised-border)] bg-[var(--clay-surface-alt)] p-6 font-[family-name:var(--font-sans)] leading-[1.625] text-[var(--clay-text)] sm:m-10 [&_h1]:mt-[1.5em] [&_h2]:mt-[1.5em]";
+
+const BACK_BUTTON_CLASS =
+	"mb-6 inline-flex h-10 cursor-pointer items-center justify-center gap-1 rounded-[var(--clay-radius-sm)] border border-[var(--clay-raised-border)] bg-transparent px-5 transition-colors duration-200 hover:bg-[var(--clay-tint)] active:bg-[var(--clay-surface)]";
 
 export default function TnC({
 	setIsTnCVisible,
@@ -13,10 +20,10 @@ export default function TnC({
 	}, []);
 
 	return (
-		<article className="docs-page">
+		<article className={DOCS_PAGE_CLASS}>
 			<RippleButton
 				type="button"
-				className="docs-page__back"
+				className={BACK_BUTTON_CLASS}
 				onClick={() => setIsTnCVisible(false)}
 			>
 				<ArrowLeft size={18} />
@@ -33,7 +40,7 @@ export default function TnC({
 			</header>
 
 			<div className="flex flex-col gap-6">
-				<section className="alert-callout alert-callout--danger">
+				<section className={`${CALLOUT_BASE} ${CALLOUT_VARIANTS.danger}`}>
 					<h3
 						className="font-black uppercase mb-2"
 						style={{ letterSpacing: "0.02em" }}

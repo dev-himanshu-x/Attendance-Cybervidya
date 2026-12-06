@@ -1,6 +1,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { forwardRef, useState } from "react";
+import { cn } from "../../lib/utils";
+import { buttonVariants } from "./Button";
+import {
+	FORM_CONTROL_CLASS,
+	FORM_FIELD_CLASS,
+	FORM_FIELD_ICON_CLASS,
+} from "./formStyles";
 import RippleButton from "./RippleButton";
 
 interface PasswordInputProps
@@ -14,19 +21,27 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 			useState<boolean>(false);
 
 		return (
-			<div className="form-field flex items-center">
-				{icon && <span className="form-field__icon">{icon}</span>}
+			<div className={cn(FORM_FIELD_CLASS, "flex items-center")}>
+				{icon && <span className={FORM_FIELD_ICON_CLASS}>{icon}</span>}
 				<input
 					id={id}
 					type={isPasswordVisible ? "text" : "password"}
 					ref={ref}
-					className={`form-control-brutal form-control-brutal--with-icon ${icon ? "form-control-brutal--with-icon-start" : ""} ${className ?? ""}`}
+					className={cn(
+						FORM_CONTROL_CLASS,
+						"pr-11 [.auth-split_&]:pr-10",
+						icon && "pl-10 [.auth-split_&]:pl-7",
+						className,
+					)}
 					{...rest}
 				/>
 				<RippleButton
 					type="button"
 					onClick={() => togglePasswordVisibility(!isPasswordVisible)}
-					className="btn-brutal btn-brutal--plain absolute top-1/2 end-0 -translate-y-1/2 me-4"
+					className={cn(
+						buttonVariants({ variant: "plain" }),
+						"absolute end-0 top-1/2 me-4 -translate-y-1/2",
+					)}
 					aria-label={isPasswordVisible ? "Hide password" : "Show password"}
 					aria-pressed={isPasswordVisible}
 				>

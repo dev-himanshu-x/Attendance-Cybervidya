@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { cn } from "../../lib/utils";
 
 interface Ripple {
 	id: number;
@@ -24,7 +25,10 @@ export interface RippleButtonProps extends HTMLMotionProps<"button"> {
 }
 
 const RippleButton = forwardRef<HTMLButtonElement, RippleButtonProps>(
-	({ tapScale = 0.97, onClick, disabled, children, ...rest }, ref) => {
+	(
+		{ tapScale = 0.97, onClick, disabled, children, className, ...rest },
+		ref,
+	) => {
 		const buttonRef = useRef<HTMLButtonElement>(null);
 		const nextId = useRef(0);
 		const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -75,6 +79,7 @@ const RippleButton = forwardRef<HTMLButtonElement, RippleButtonProps>(
 			<motion.button
 				ref={buttonRef}
 				data-slot="ripple-button"
+				className={cn("relative overflow-hidden", className)}
 				disabled={disabled}
 				onClick={handleClick}
 				whileTap={reduce || disabled ? undefined : { scale: tapScale }}
@@ -86,7 +91,7 @@ const RippleButton = forwardRef<HTMLButtonElement, RippleButtonProps>(
 					<motion.span
 						key={ripple.id}
 						aria-hidden="true"
-						className="ripple-dot"
+						className="pointer-events-none absolute size-5 rounded-full bg-current"
 						initial={{ scale: 0, opacity: 0.35 }}
 						animate={{ scale: ripple.scale, opacity: 0 }}
 						transition={{ duration: RIPPLE_MS / 1000, ease: "easeOut" }}

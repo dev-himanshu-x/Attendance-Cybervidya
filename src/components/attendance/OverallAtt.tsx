@@ -7,6 +7,7 @@ import {
 } from "../../types/constants";
 import type { StudentDetails } from "../../types/response";
 import Slider from "../ui/Slider";
+import { meter, meterLabel, meterValue, sectionTitle } from "./styles";
 
 interface OverallAttProps {
 	attendanceData: StudentDetails | null;
@@ -63,7 +64,7 @@ const OverallAtt = memo(function OverallAtt({
 		<div>
 			<div className="flex flex-col sm:flex-row items-center gap-6">
 				<div
-					className="attendance-meter"
+					className={meter(false)}
 					style={
 						{
 							"--ring-value": percentage,
@@ -72,18 +73,16 @@ const OverallAtt = memo(function OverallAtt({
 					}
 				>
 					<div className="flex flex-col items-center">
-						<span className="attendance-meter__value">
-							{percentage.toFixed(1)}%
-						</span>
-						<span className="attendance-meter__label">Overall</span>
+						<span className={meterValue(false)}>{percentage.toFixed(1)}%</span>
+						<span className={meterLabel}>Overall</span>
 					</div>
 				</div>
 
 				<div className="grow w-full">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<h2 className="section__title mb-0">Overall attendance</h2>
+						<h2 className={sectionTitle}>Overall attendance</h2>
 						<span
-							className="status-pill"
+							className="inline-flex w-fit items-center gap-1.5 rounded-[var(--clay-radius-sm)] bg-[color-mix(in_srgb,var(--pill-color)_14%,var(--clay-surface-alt))] px-2.5 py-1 text-xs font-medium text-[var(--pill-color)]"
 							style={
 								{ "--pill-color": statusMeta.color } as React.CSSProperties
 							}
@@ -93,12 +92,12 @@ const OverallAtt = memo(function OverallAtt({
 						</span>
 					</div>
 
-					<div className="target-slider mt-2">
+					<div className="mt-2 w-full">
 						<div className="flex justify-between items-center mb-1">
 							<span className="text-sm text-[var(--clay-muted)] mb-0">
 								Target attendance
 							</span>
-							<span className="text-sm font-medium text-brutal">
+							<span className="text-sm font-medium text-[var(--clay-text)]">
 								{targetPercentage}%
 							</span>
 						</div>
@@ -110,7 +109,7 @@ const OverallAtt = memo(function OverallAtt({
 							value={[targetPercentage]}
 							onValueChange={([next]) => setTargetPercentage(next)}
 						/>
-						<div className="target-slider__scale">
+						<div className="mt-1 flex justify-between text-[0.7rem] text-[var(--clay-muted)]">
 							<span>{MIN_TARGET_PERCENTAGE}%</span>
 							<span>{MAX_TARGET_PERCENTAGE}%</span>
 						</div>

@@ -4,6 +4,12 @@ import type { CourseAttendancePayload } from "../../queries/useCourseAttendanceQ
 import { useCourseAttendanceQuery } from "../../queries/useCourseAttendanceQuery";
 import Badge from "../ui/Badge";
 import Skeleton from "../ui/Skeleton";
+import {
+	fadeInOpacity,
+	scrollHint,
+	tableBrutal,
+	tableScrollHidden,
+} from "./styles";
 
 interface DaywiseProps {
 	token: string;
@@ -66,14 +72,12 @@ function Daywise({ token, payload }: DaywiseProps) {
 
 	return (
 		<div>
-			<span className="inline-block md:hidden text-sm text-[var(--clay-muted)] bg-[var(--clay-surface)] px-2 py-1 rounded-full mb-2">
-				Scroll →
-			</span>
+			<span className={`${scrollHint} mb-2`}>Scroll →</span>
 			<div
-				className="table-scroll table-scroll--hidden"
+				className={tableScrollHidden}
 				style={{ maxHeight: "500px", overflowY: "auto" }}
 			>
-				<table className="table-brutal mb-0 text-nowrap">
+				<table className={`${tableBrutal} mb-0 text-nowrap`}>
 					<thead>
 						<tr>
 							<th>Date</th>
@@ -82,7 +86,7 @@ function Daywise({ token, payload }: DaywiseProps) {
 							<th>Attendance</th>
 						</tr>
 					</thead>
-					<tbody className={`text-center ${!loading ? "fade-in-opacity" : ""}`}>
+					<tbody className={`text-center ${!loading ? fadeInOpacity : ""}`}>
 						{loading ? (
 							<>
 								<SkeletonRow />

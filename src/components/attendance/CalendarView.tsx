@@ -11,6 +11,25 @@ import Badge from "../ui/Badge";
 import Modal from "../ui/Modal";
 import RippleButton from "../ui/RippleButton";
 import Skeleton from "../ui/Skeleton";
+import { btnPlain, cardPanel, fadeIn, navBtn, todayLink } from "./styles";
+
+const dividerBottom = "border-b border-[var(--clay-divider)]";
+const dividerTop = "border-t border-[var(--clay-divider)]";
+const calendarBody = "px-2 pt-3 pb-2 sm:px-4 sm:pt-4 sm:pb-4";
+const gridBase = "grid gap-1 sm:gap-1.5";
+const cellBase =
+	"min-h-16 min-w-0 overflow-hidden rounded-[var(--clay-radius-sm)] bg-[image:var(--clay-cell-sheen)] transition-[background-color,outline-color,transform] duration-150 sm:min-h-[5.5rem]";
+const cellHover =
+	"hover:bg-[var(--clay-tinted-bg)] focus-visible:bg-[var(--clay-tinted-bg)] hover:outline-[1.5px] focus-visible:outline-[1.5px] hover:outline-offset-[-1.5px] focus-visible:outline-offset-[-1.5px] hover:outline-[color-mix(in_srgb,var(--clay-accent)_35%,transparent)] focus-visible:outline-[color-mix(in_srgb,var(--clay-accent)_35%,transparent)]";
+const chipBase =
+	"inline-flex items-center gap-[0.1875rem] rounded-[var(--clay-radius-pill)] bg-[var(--clay-chip-bg)] px-1.5 py-[0.1875rem] text-[0.5625rem] leading-none font-semibold backdrop-blur-[3px] sm:gap-[0.3125rem] sm:px-[0.5625rem] sm:py-[0.3125rem] sm:text-[0.6875rem]";
+
+function cellBg(idx: number, empty: boolean) {
+	if (empty) return "bg-transparent";
+	return idx % 7 === 0 || idx % 7 === 6
+		? "bg-[color-mix(in_srgb,var(--clay-accent)_6%,var(--clay-surface))]"
+		: "bg-[var(--clay-surface)]";
+}
 
 interface CalendarViewProps {
 	token: string;
@@ -78,9 +97,11 @@ function DayModal({ dateKey, entries, onClose }: DayModalProps) {
 
 	return (
 		<Modal onClose={onClose}>
-			<div className="flex justify-between items-start sm:items-center gap-2 mb-6 pb-4 calendar-view__divider-bottom">
+			<div
+				className={`flex justify-between items-start sm:items-center gap-2 mb-6 pb-4 ${dividerBottom}`}
+			>
 				<div className="flex items-center gap-2 flex-wrap min-w-0">
-					<h2 className="text-base sm:text-xl font-bold text-brutal mb-0 whitespace-nowrap">
+					<h2 className="text-base sm:text-xl font-bold text-[var(--clay-text)] mb-0 whitespace-nowrap">
 						{formatDateLabel(dateKey)}
 					</h2>
 					<Badge size="sm" variant="present">
@@ -93,23 +114,25 @@ function DayModal({ dateKey, entries, onClose }: DayModalProps) {
 				<RippleButton
 					type="button"
 					onClick={onClose}
-					className="btn-brutal btn-brutal--plain shrink-0"
+					className={`${btnPlain} shrink-0`}
 					aria-label="Close"
 				>
 					<X size={24} />
 				</RippleButton>
 			</div>
 
-			<div className="modal-panel__body flex flex-col gap-4">
+			<div className="flex flex-1 flex-col gap-4 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 				{sorted.map((entry, i) => (
 					<div
 						// biome-ignore lint/suspicious/noArrayIndexKey: list by position
 						key={i}
-						className="card-panel card-panel--tight"
+						className={`${cardPanel} !p-4`}
 					>
 						<div className="flex items-start justify-between gap-2">
 							<div className="truncate">
-								<p className="font-bold text-brutal mb-1">{entry.courseName}</p>
+								<p className="font-bold text-[var(--clay-text)] mb-1">
+									{entry.courseName}
+								</p>
 								<p className="text-sm font-semibold text-[var(--clay-muted)] mb-0">
 									{entry.componentName} • {entry.courseCode}
 								</p>
@@ -127,7 +150,9 @@ function DayModal({ dateKey, entries, onClose }: DayModalProps) {
 								{entry.attendance}
 							</Badge>
 						</div>
-						<div className="flex items-center gap-1 mt-2 font-semibold text-[var(--clay-muted)] pt-2 calendar-view__divider-top">
+						<div
+							className={`flex items-center gap-1 mt-2 font-semibold text-[var(--clay-muted)] pt-2 ${dividerTop}`}
+						>
 							<Clock size={16} />
 							<span className="text-sm">{entry.timeSlot}</span>
 						</div>
@@ -141,7 +166,7 @@ function DayModal({ dateKey, entries, onClose }: DayModalProps) {
 // ── Loading Skeleton ────────────────────────────────────────────────────────
 function SkeletonCalendar() {
 	return (
-		<div className="calendar-view__body px-2 sm:px-4 pb-2 sm:pb-4">
+		<div className={calendarBody}>
 			<div
 				className="grid mb-1 sm:mb-2"
 				style={{ gridTemplateColumns: "repeat(7, 1fr)" }}
@@ -149,20 +174,20 @@ function SkeletonCalendar() {
 				{DAY_NAMES.map((d) => (
 					<Skeleton
 						key={d}
-						className="skeleton--light mx-auto"
+						className="mx-auto bg-[var(--clay-skeleton-light)]!"
 						style={{ height: "0.9rem", width: "1.75rem" }}
 					/>
 				))}
 			</div>
 			<div
-				className="calendar-view__grid"
+				className={gridBase}
 				style={{ gridTemplateColumns: "repeat(7, 1fr)" }}
 			>
 				{Array.from({ length: 35 }).map((_, i) => (
 					<div
 						// biome-ignore lint/suspicious/noArrayIndexKey: skeleton
 						key={i}
-						className="calendar-view__cell"
+						className={`${cellBase} ${cellBg(i, false)}`}
 					/>
 				))}
 			</div>
@@ -234,26 +259,28 @@ export default function CalendarView({
 
 	return (
 		<>
-			<div className="card-panel calendar-view__card fade-in overflow-hidden">
-				<div className="flex items-center justify-between px-4 py-4 calendar-view__divider-bottom relative">
+			<div className={`${cardPanel} relative overflow-hidden p-0! ${fadeIn}`}>
+				<div
+					className={`flex items-center justify-between px-4 py-4 relative ${dividerBottom}`}
+				>
 					<RippleButton
 						type="button"
 						onClick={prevMonth}
-						className="btn-brutal btn-brutal--outline calendar-view__nav-btn"
+						className={navBtn}
 						aria-label="Previous month"
 					>
 						<ChevronLeft size={20} />
 					</RippleButton>
 
 					<div className="flex flex-col items-center">
-						<h2 className="text-2xl font-bold mb-0 text-center calendar-view__title">
+						<h2 className="text-[1.75rem] font-bold mb-0 text-center text-[var(--clay-text)]">
 							{MONTH_NAMES[viewMonth]} {viewYear}
 						</h2>
 						{!isCurrentMonth && (
 							<RippleButton
 								type="button"
 								onClick={goToToday}
-								className="calendar-view__today-link"
+								className={todayLink}
 							>
 								Jump to today
 							</RippleButton>
@@ -263,7 +290,7 @@ export default function CalendarView({
 					<RippleButton
 						type="button"
 						onClick={nextMonth}
-						className="btn-brutal btn-brutal--outline calendar-view__nav-btn"
+						className={navBtn}
 						aria-label="Next month"
 					>
 						<ChevronRight size={20} />
@@ -274,7 +301,7 @@ export default function CalendarView({
 					{loading && <SkeletonCalendar />}
 
 					{!loading && (
-						<div className="calendar-view__body px-2 sm:px-4 pb-2 sm:pb-4">
+						<div className={calendarBody}>
 							<div
 								className="grid mb-1 sm:mb-2"
 								style={{ gridTemplateColumns: "repeat(7, 1fr)" }}
@@ -291,7 +318,11 @@ export default function CalendarView({
 
 							<div
 								key={`${viewYear}-${viewMonth}`}
-								className={`calendar-view__grid calendar-view__grid--${direction}`}
+								className={`${gridBase} ${
+									direction === "next"
+										? "animate-[calendarSlideNext_0.3s_ease-out]"
+										: "animate-[calendarSlidePrev_0.3s_ease-out]"
+								}`}
 								style={{ gridTemplateColumns: "repeat(7, 1fr)" }}
 							>
 								{cells.map((day, idx) => {
@@ -321,7 +352,7 @@ export default function CalendarView({
 											key={idx}
 											role={hasClasses ? "button" : undefined}
 											tabIndex={hasClasses ? 0 : undefined}
-											className={`calendar-view__cell relative p-1 sm:p-2 ${day === null ? "calendar-view__cell--empty" : ""} ${hasClasses ? "cursor-pointer" : ""} ${isToday ? "calendar-view__cell--today" : ""}`}
+											className={`${cellBase} ${cellBg(idx, day === null)} relative p-1 sm:p-2 ${hasClasses ? `cursor-pointer ${cellHover}` : ""} ${isToday ? "outline-[1.5px] outline-offset-[-1.5px] outline-[color-mix(in_srgb,var(--clay-text)_40%,transparent)]" : ""}`}
 											onClick={() =>
 												hasClasses && day !== null && setSelectedDate(dateKey)
 											}
@@ -335,8 +366,10 @@ export default function CalendarView({
 											{day !== null && (
 												<div className="h-full flex flex-col items-start">
 													<span
-														className={`calendar-view__day-num font-bold ${
-															isToday ? "calendar-view__today" : "text-brutal"
+														className={`inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--clay-radius-pill)] px-0.5 text-[0.6875rem] font-bold sm:h-7 sm:min-w-7 sm:px-1 sm:text-base ${
+															isToday
+																? "bg-[var(--clay-ink)] text-[var(--clay-ink-contrast)]"
+																: "text-[var(--clay-text)]"
 														}`}
 													>
 														{day}
@@ -345,18 +378,18 @@ export default function CalendarView({
 													{hasClasses && (
 														<div className="mt-auto pt-2 flex flex-wrap gap-1">
 															{presentCount > 0 && (
-																<span className="calendar-view__chip calendar-view__chip--present">
-																	<span className="calendar-view__chip-label">
-																		P
-																	</span>
+																<span
+																	className={`${chipBase} text-[var(--clay-present-text)]`}
+																>
+																	<span className="shrink-0 font-bold">P</span>
 																	{presentCount}
 																</span>
 															)}
 															{absentCount > 0 && (
-																<span className="calendar-view__chip calendar-view__chip--absent">
-																	<span className="calendar-view__chip-label">
-																		A
-																	</span>
+																<span
+																	className={`${chipBase} text-[var(--clay-danger)]`}
+																>
+																	<span className="shrink-0 font-bold">A</span>
 																	{absentCount}
 																</span>
 															)}

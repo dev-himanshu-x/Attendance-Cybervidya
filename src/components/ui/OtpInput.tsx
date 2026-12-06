@@ -1,6 +1,7 @@
-import clsx from "clsx";
 import type { ClipboardEvent, KeyboardEvent } from "react";
 import { useEffect, useRef } from "react";
+import { cn } from "../../lib/utils";
+import { FORM_CONTROL_BASE_CLASS } from "./formStyles";
 
 interface OtpInputProps {
 	value: string;
@@ -78,7 +79,7 @@ export default function OtpInput({
 	}
 
 	return (
-		<div className="otp-group">
+		<div className="grid grid-cols-6 gap-2">
 			{digits.map((digit, index) => (
 				<input
 					// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length list of boxes
@@ -96,9 +97,11 @@ export default function OtpInput({
 					onKeyDown={(e) => handleKeyDown(index, e)}
 					onPaste={(e) => handlePaste(index, e)}
 					onFocus={(e) => e.target.select()}
-					className={clsx(
-						"form-control-brutal otp-box",
-						invalid && "is-invalid",
+					className={cn(
+						FORM_CONTROL_BASE_CLASS,
+						"h-13 p-0 text-center text-[1.375rem] font-medium [.auth-split_&]:rounded-xl [.auth-split_&]:bg-transparent [.auth-split_&]:focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--clay-text)_12%,transparent)]",
+						invalid &&
+							"border-(--clay-danger) shadow-[0_0_0_3px_color-mix(in_srgb,var(--clay-danger)_20%,transparent)] focus:border-(--clay-danger) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--clay-danger)_20%,transparent)]",
 					)}
 				/>
 			))}

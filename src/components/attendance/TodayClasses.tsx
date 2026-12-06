@@ -12,6 +12,10 @@ import Badge from "../ui/Badge";
 import Card from "../ui/Card";
 import RippleButton from "../ui/RippleButton";
 import Skeleton from "../ui/Skeleton";
+import { navBtn, todayLink } from "./styles";
+
+const slide =
+	"animate-[todayClassesSlideNext_0.3s_cubic-bezier(0.16,1,0.3,1)_both] data-[dir=prev]:animate-[todayClassesSlidePrev_0.3s_cubic-bezier(0.16,1,0.3,1)_both] motion-reduce:animate-none";
 
 function toDateOnly(date: Date): Date {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -119,13 +123,13 @@ export default function TodayClasses({
 
 	return (
 		<Card className="h-full flex flex-col">
-			<div className="today-classes__header mb-4">
+			<div className="mb-4 flex justify-center">
 				<div className="flex items-center gap-3 min-w-0">
 					<RippleButton
 						type="button"
 						onClick={goPrevDay}
 						disabled={!canGoPrev}
-						className="btn-brutal btn-brutal--outline calendar-view__nav-btn today-classes__nav-btn"
+						className={navBtn}
 						aria-label="Previous day"
 					>
 						<ChevronLeft size={16} />
@@ -134,16 +138,16 @@ export default function TodayClasses({
 						<div
 							key={selectedDate.getTime()}
 							data-dir={direction}
-							className="today-classes__slide"
+							className={slide}
 						>
-							<h3 className="text-brutal mb-0 whitespace-nowrap">
+							<h3 className="text-[var(--clay-text)] mb-0 whitespace-nowrap">
 								{isToday ? "Today's Classes" : formatDayLabel(selectedDate)}
 							</h3>
 							{!isToday && (
 								<RippleButton
 									type="button"
 									onClick={goToToday}
-									className="calendar-view__today-link"
+									className={todayLink}
 								>
 									Jump to today
 								</RippleButton>
@@ -154,7 +158,7 @@ export default function TodayClasses({
 						type="button"
 						onClick={goNextDay}
 						disabled={!canGoNext}
-						className="btn-brutal btn-brutal--outline calendar-view__nav-btn today-classes__nav-btn"
+						className={navBtn}
 						aria-label="Next day"
 					>
 						<ChevronRight size={16} />
@@ -171,7 +175,7 @@ export default function TodayClasses({
 				<div
 					key={selectedDate.getTime()}
 					data-dir={direction}
-					className="today-classes__slide today-classes__slide--body"
+					className={`${slide} flex grow flex-col`}
 				>
 					{classesForSelectedDate.length === 0 ? (
 						<div className="flex flex-col items-center text-center text-[var(--clay-muted)] py-4 grow justify-center">
@@ -189,10 +193,10 @@ export default function TodayClasses({
 								return (
 									<div
 										key={`${cls.courseCode}-${cls.start}`}
-										className="today-classes__item"
+										className="flex items-center justify-between gap-3 rounded-[var(--clay-radius-sm)] bg-[var(--clay-surface)] px-3 py-2.5"
 									>
 										<div className="truncate min-w-0 flex-1">
-											<div className="text-sm font-semibold text-brutal truncate">
+											<div className="text-sm font-semibold text-[var(--clay-text)] truncate">
 												{cls.courseName}
 											</div>
 											<div
