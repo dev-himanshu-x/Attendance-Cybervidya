@@ -44,6 +44,14 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 	const totalAbsent = Math.max(0, totalClasses - totalPresent);
 	const overallPercent =
 		totalClasses > 0 ? (totalPresent / totalClasses) * 100 : 0;
+	const totalPhysical = componentStats.reduce(
+		(sum, c) => sum + c.component.numberOfPresent,
+		0,
+	);
+	const physicalPercent =
+		totalClasses > 0 ? (totalPhysical / totalClasses) * 100 : 0;
+	const absentPercent =
+		totalClasses > 0 ? (totalAbsent / totalClasses) * 100 : 0;
 	const overallProjection = calculateAttendanceProjection(
 		totalPresent,
 		totalClasses,
@@ -134,9 +142,17 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 				<div
 					className={`${tileBase} bg-[color-mix(in_srgb,var(--status-good)_14%,var(--clay-surface-alt))]`}
 				>
-					<span className={tileLabel}>Present</span>
+					<span className={tileLabel}>Physical</span>
 					<span className={`${tileValue} text-[var(--status-good)]`}>
-						{totalPresent}
+						{physicalPercent.toFixed(1)}%
+					</span>
+				</div>
+				<div
+					className={`${tileBase} bg-[color-mix(in_srgb,var(--status-warning)_14%,var(--clay-surface-alt))]`}
+				>
+					<span className={tileLabel}>Adjusted</span>
+					<span className={`${tileValue} text-[var(--status-warning)]`}>
+						{(overallPercent - physicalPercent).toFixed(1)}%
 					</span>
 				</div>
 				<div
@@ -148,19 +164,7 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 				>
 					<span className={tileLabel}>Absent</span>
 					<span className={`${tileValue} text-[var(--status-critical)]`}>
-						{totalAbsent}
-					</span>
-				</div>
-				<div
-					className={`${tileBase} ${
-						isOnTarget
-							? "bg-[var(--clay-surface)]"
-							: "bg-[var(--clay-surface-alt)]"
-					}`}
-				>
-					<span className={tileLabel}>Total</span>
-					<span className={`${tileValue} text-[var(--clay-text)]`}>
-						{totalClasses}
+						{absentPercent.toFixed(1)}%
 					</span>
 				</div>
 			</div>
