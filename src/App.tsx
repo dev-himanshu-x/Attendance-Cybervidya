@@ -12,6 +12,7 @@ import { useAuthToken } from "./hooks/useAuthToken";
 import { useToast } from "./hooks/useToast";
 import {
 	attendanceQueryKey,
+	clearAttendanceCache,
 	useAttendanceQuery,
 } from "./queries/useAttendanceQuery";
 import { STUDENT_ID_COOKIE_NAME } from "./types/constants";
@@ -62,6 +63,7 @@ function App() {
 					: "Failed to load attendance data.";
 			toast.error(message);
 			if (message === "Session expired. Please login again.") {
+				clearAttendanceCache();
 				clearToken();
 			}
 		}
@@ -69,6 +71,7 @@ function App() {
 
 	const handleLogout = useCallback(() => {
 		queryClient.removeQueries({ queryKey: attendanceQueryKey(token) });
+		clearAttendanceCache();
 		clearToken();
 		Cookies.remove(STUDENT_ID_COOKIE_NAME);
 	}, [queryClient, token, clearToken]);

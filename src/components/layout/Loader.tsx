@@ -3,6 +3,9 @@ import BrandLogo from "../ui/BrandLogo";
 
 // Must match the opacity transition duration on the wrapper below.
 const FADE_MS = 450;
+const DISC_COUNT = 12;
+const RING_RADIUS_PX = 72;
+const SPIN_SECONDS = 2.4;
 
 interface LoaderProps {
 	/** True once whatever we were waiting for has actually finished. */
@@ -13,8 +16,8 @@ interface LoaderProps {
 
 /**
  * Full-screen waiting screen shown while a session restores. Purely
- * indeterminate: no manufactured percentage, no minimum hold time — it
- * starts fading the instant `done` turns true and not a moment before.
+ * indeterminate: no minimum hold time — it starts fading the instant `done`
+ * turns true and not a moment before.
  */
 export default function Loader({ done, onFinished }: LoaderProps) {
 	const [fadingOut, setFadingOut] = useState(false);
@@ -42,12 +45,23 @@ export default function Loader({ done, onFinished }: LoaderProps) {
 			role="status"
 			aria-label="Loading"
 		>
-			<div className="flex flex-col items-center gap-6 px-6">
+			<div className="flex w-full max-w-xs flex-col items-center gap-6 px-6">
 				<BrandLogo />
-				<span
-					className="size-6 animate-spin rounded-full border-2 border-(--clay-divider) border-t-(--clay-text) [animation-duration:0.7s] motion-reduce:animate-none"
-					aria-hidden="true"
-				/>
+				<div className="h-12 w-full [perspective:600px]" aria-hidden="true">
+					<div className="relative mx-auto size-7 [transform-style:preserve-3d] motion-safe:animate-[loaderRing_2.4s_linear_infinite]">
+						{Array.from({ length: DISC_COUNT }, (_, i) => (
+							<span
+								// biome-ignore lint/suspicious/noArrayIndexKey: static, never reordered
+								key={i}
+								className="absolute inset-0 rounded-full bg-(--clay-text) motion-safe:animate-[loaderDisc_2.4s_linear_infinite]"
+								style={{
+									transform: `rotateY(${(i * 360) / DISC_COUNT}deg) translateZ(${RING_RADIUS_PX}px)`,
+									animationDelay: `-${(i / DISC_COUNT) * SPIN_SECONDS}s`,
+								}}
+							/>
+						))}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

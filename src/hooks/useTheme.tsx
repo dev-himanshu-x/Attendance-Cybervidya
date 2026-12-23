@@ -17,6 +17,11 @@ const THEME_STORAGE_KEY = "theme";
 // A circle grows from the top-right corner until the new theme covers the page; easing settles slowly.
 const WIPE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const WIPE_MS = 500;
+// Longest we wait for a transition to report "finished" before unlocking.
+// Kept well above WIPE_MS: unlocking while a wipe is still running lets a new
+// one start on top of it, which crashed the tab ("Aw, Snap!") on rapid clicks.
+const LOCK_TIMEOUT_MS = 3000;
+const COOLDOWN_MS = 300;
 
 interface ThemeContextValue {
 	theme: Theme;
@@ -69,7 +74,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 		const releaseGuard = () => {
 			switching.current = false;
 		};
-		const safetyTimer = window.setTimeout(releaseGuard, WIPE_MS + 500);
+		const safetyTimer = window.setTimeout(releaseGuard, LOCK_TIMEOUT_MS);
 
 		let wipe: ViewTransition;
 		try {
@@ -87,7 +92,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 			.catch(() => {})
 			.finally(() => {
 				clearTimeout(safetyTimer);
-				releaseGuard();
+				// Short cooldown so the next click can't land while the browser is
+				// still tearing down the previous snapshot.
+				window.setTimeout(releaseGuard, COOLDOWN_MS);
 			});
 
 		wipe.ready

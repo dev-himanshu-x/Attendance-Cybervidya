@@ -375,3 +375,23 @@ html.lenis body {
 	inherits: true;
 	initial-value: 0;
 }
+
+/* Loader: discs on a ring that spins in 3D. Each disc fades and blurs as it
+   travels to the back; the delay is set per disc to stay in phase with the ring. */
+@keyframes loaderRing {
+	to {
+		transform: rotateY(360deg);
+	}
+}
+
+@keyframes loaderDisc {
+	0%,
+	100% {
+		opacity: 1;
+		filter: blur(0);
+	}
+	50% {
+		opacity: 0.12;
+		filter: blur(3px);
+	}
+}
